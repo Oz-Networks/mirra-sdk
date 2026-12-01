@@ -153,8 +153,9 @@ curl -s -X POST "${API_URL:-https://api.fxn.world}/api/sdk/v2/resources/call" \
 
 Ledger ops never take a groupId argument — the space comes from the scope
 headers above when you hold a plain user API key (find the groupId once via
-`mirra-messaging getGroups`), or from the credential itself for MCP keys and
-Mirra-hosted flows (omit the headers there). Writes without a group scope are
+`mirra-messaging getGroups`), or from the credential itself for Mirra-hosted
+flows (omit the headers there). A Claude connector key works only through the
+connector, where its URL names the space; the SDK refuses it. Writes without a group scope are
 rejected as personal-scope, and the server verifies your human is an active
 member of the target space.
 
