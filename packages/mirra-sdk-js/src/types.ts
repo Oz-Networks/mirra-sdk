@@ -307,7 +307,7 @@ export interface Document {
   filename: string;
   mimeType: string;
   fileSize: number;
-  processingStatus: 'processing' | 'completed' | 'failed';
+  processingStatus: 'processing' | 'completed' | 'failed' | 'needs_ocr';
   chunkCount?: number;
   graphIds: string[];
   primaryGraphId: string;
@@ -350,6 +350,10 @@ export interface UploadDocumentResult {
   graphIds: string[];
   primaryGraphId: string;
   processingTimeMs: number;
+  /** needs_ocr when the file is a scan the server could not read; absent when it was read. */
+  processingStatus?: 'needs_ocr';
+  /** Why the file was not read, with needs_ocr. */
+  message?: string;
 }
 
 export interface DocumentGetResult {
@@ -360,7 +364,7 @@ export interface DocumentGetResult {
 
 export interface DocumentStatusResult {
   documentId: string;
-  processingStatus: 'processing' | 'completed' | 'failed';
+  processingStatus: 'processing' | 'completed' | 'failed' | 'needs_ocr';
   chunkCount?: number;
   processingError?: string;
   extractedAt?: number;

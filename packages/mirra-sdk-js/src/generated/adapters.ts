@@ -2785,6 +2785,8 @@ export interface DocumentUploadData {
   graphIds: any; // Array of graph IDs
   primaryGraphId: string; // Primary/owner graph ID
   processingTimeMs: number; // Processing time in milliseconds
+  processingStatus?: string; // needs_ocr when the file is a scan this server could not read; absent when it was read
+  message?: string; // Why the file was not read, with needs_ocr
 }
 
 export type DocumentUploadResult = AdapterResultBase<DocumentUploadData>;
@@ -2817,7 +2819,7 @@ export type DocumentGetResult = AdapterResultBase<DocumentGetData>;
 
 export interface DocumentGetStatusData {
   documentId: string; // Document ID
-  processingStatus: string; // Status: processing, completed, failed
+  processingStatus: string; // Status: processing, completed, failed, needs_ocr
   processingError: any; // Error message if failed
   chunkCount: number; // Number of chunks
   extractedAt: any; // Text extraction timestamp
@@ -2898,7 +2900,7 @@ export interface DocumentSummary {
   filename: string; // Original filename
   mimeType: string; // MIME type of document
   fileSize: number; // File size in bytes
-  processingStatus: string; // Processing status: processing, completed, failed
+  processingStatus: string; // Processing status: processing, completed, failed, needs_ocr
   chunkCount: number; // Number of chunks document was split into
   graphIds: any; // Array of graph IDs document is shared in
   createdAt: number; // Unix timestamp of creation
