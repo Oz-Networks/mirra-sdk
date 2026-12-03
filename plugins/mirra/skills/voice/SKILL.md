@@ -241,7 +241,7 @@ Full-text search across transcript segments. Searches the text content of all tr
 
 **Arguments:**
 
-- `query` (string, **required**): Text to search for in transcript content (case-insensitive substring match).
+- `query` (string, **required**): Text to search for in transcript content. Segments holding the exact phrase come first (case-insensitive substring match), then segments holding any of its words, best match first.
 - `groupId` (string, *optional*): Limit search to transcripts from calls in a specific group.
 - `startDate` (string, *optional*): Only search transcripts from calls created on or after this date (ISO 8601).
 - `endDate` (string, *optional*): Only search transcripts from calls created on or before this date (ISO 8601).

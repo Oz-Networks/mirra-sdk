@@ -1758,7 +1758,7 @@ export interface VoiceGetCallSummaryArgs {
   endMs?: number; // Only include segments ending at or before this millisecond offset from call start.
 }
 export interface VoiceSearchTranscriptsArgs {
-  query: string; // Text to search for in transcript content (case-insensitive substring match).
+  query: string; // Text to search for in transcript content. Segments holding the exact phrase come first (case-insensitive substring match), then segments holding any of its words, best match first.
   groupId?: string; // Limit search to transcripts from calls in a specific group.
   startDate?: string; // Only search transcripts from calls created on or after this date (ISO 8601).
   endDate?: string; // Only search transcripts from calls created on or before this date (ISO 8601).
@@ -12803,7 +12803,7 @@ function createVoiceAdapter(sdk: MirraSDK) {
 
     /**
      * Full-text search across transcript segments. Searches the text content of all transcripts the user has access to. Results include the call context and matching segments.
-     * @param args.query - Text to search for in transcript content (case-insensitive substring match).
+     * @param args.query - Text to search for in transcript content. Segments holding the exact phrase come first (case-insensitive substring match), then segments holding any of its words, best match first.
      * @param args.groupId - Limit search to transcripts from calls in a specific group. (optional)
      * @param args.startDate - Only search transcripts from calls created on or after this date (ISO 8601). (optional)
      * @param args.endDate - Only search transcripts from calls created on or before this date (ISO 8601). (optional)
