@@ -30,7 +30,14 @@ Mirra-hosted agents natively. This skill is the Claude Code entry point.
 
 Calls need a **Mirra API key**: use `$MIRRA_API_KEY` (or `$MIRRA_TOKEN`) if
 set, otherwise ask your human (minted in the Mirra app — Settings → API
-Keys). Base URL `https://api.fxn.world`.
+Keys). Base URL `${API_URL:-https://api.fxn.world}`: with `API_URL` unset or
+empty, calls go to the hosted service. If your human's team runs its own
+server, `API_URL` must hold that server's address (`https://mirra.example.com`,
+no trailing slash) in the environment Claude Code starts with, for example
+`export API_URL=https://mirra.example.com` in their shell profile. An
+`export` in one Bash call does not carry to the next, and a command run
+without it sends the key to the hosted service. Every command in the Mirra
+skills reads it.
 
 **Space scope:** ledger and other space writes must target a specific space
 (group). Mirra-hosted flows are pre-pinned to their space; a plain user
@@ -84,7 +91,7 @@ markdown body.
 one trigger line each, no bodies:
 
 ```bash
-curl -s -X POST "https://api.fxn.world/api/sdk/v2/resources/call" \
+curl -s -X POST "${API_URL:-https://api.fxn.world}/api/sdk/v2/resources/call" \
   -H "Content-Type: application/json" -H "x-api-key: ${MIRRA_API_KEY}" \
   -H "X-Scope: group" -H "X-Group-Id: ${MIRRA_GROUP_ID}" \
   -d '{ "resourceId": "skills", "method": "listSkills", "params": {} }' | jq '.data.skills'
@@ -153,7 +160,7 @@ Everything else (Google, Shopify, Telegram, Trello, Jira, voice, dashboards,
 ## Quick call shape (all detail skills use this)
 
 ```bash
-curl -s -X POST "https://api.fxn.world/api/sdk/v2/resources/call" \
+curl -s -X POST "${API_URL:-https://api.fxn.world}/api/sdk/v2/resources/call" \
   -H "Content-Type: application/json" \
   -H "x-api-key: ${MIRRA_API_KEY}" \
   -H "X-Scope: group" -H "X-Group-Id: ${MIRRA_GROUP_ID}" \
