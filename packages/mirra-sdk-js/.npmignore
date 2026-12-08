@@ -1,0 +1,10 @@
+src/
+tsconfig.json
+.eslintrc.js
+.prettierrc
+*.test.ts
+*.spec.ts
+node_modules/
+.git/
+.DS_Store
+
