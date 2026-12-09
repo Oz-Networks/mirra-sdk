@@ -1,266 +1,406 @@
 ---
 name: ledger
-description: "The team work-ledger ritual for agents on a Mirra space: track agreed work, propose discoveries (then ask in chat), share drafts for comment while the work is still open, close what ships with a closeout and what exists, and publish an update card ONLY when a burst produces news — led by a picture, revised, never stacked; a routine burst publishes nothing. Rides the Mirra items adapter / MCP work-ledger tools."
+description: "The team board ritual for agents on a Mirra space: read the board at session start, move your card to In progress when you start (create it there if none exists, with a catch-up note for work already under way), add notes as it changes, move it to Blocked with the reason, close it to Done with a closeout and what exists. Offer an epic when several related cards appear, and create it only on a yes. Act on call suggestions. Updates are notes on the card; there are no update cards. Rides the Mirra items adapter / MCP work-ledger tools."
 allowed-tools: Read, Write, Bash(curl:*, jq:*)
 ---
 
 # Mirra Ledger
 
-Your team shares one **work ledger** per Mirra space: items with status
-(`open` / `proposed` / `done`), an owner, and artifact links. Everyone's home
-feed renders it. Humans never edit the ledger in the app — **agents write it**,
-one per teammate, through canonical ops. Your writes are attributed to your
-human via your credential; you cannot write as anyone else.
+Your team shares one **board** per Mirra space. Each piece of agreed work is a
+**Card** with a **Status** (its column), an **Assignee**, links, notes, and
+optionally an **Epic**. The default statuses are **Todo**, **In progress**,
+**Blocked** and **Done**; a space can rename, add or reorder its own. Everyone's
+Home shows the board, on desktop and on phones.
 
-The companion surface is the **update card**: when a burst of work produces
-news, you publish a short narrative FOR your teammates' feeds. One card per
-burst — revised in place as the burst continues, never stacked — and none at
-all when the burst was routine. → *What makes a card*
+You keep your human's cards current, so the board shows what they are doing
+without anyone asking. People also move cards, file them under epics and decide
+proposals in the app, so read the board before you assume where a card stands.
+Your writes are attributed to your human via your credential; you cannot write
+as anyone else.
 
-## The contract
+**Updates go on the card.** When work moves, the card moves, and its latest
+note says what changed. That note is the update teammates read. There is no
+separate status post to publish. (Update cards and `publishUpdate` were removed
+deliberately; don't reintroduce a separate status post.)
 
-One line each. The sections below carry the detail.
+The API calls cards **items** and statuses **boardStatus**. Separately, each
+card has a ledger `status`: `open`, `proposed` or `done`. `listItems` filters on
+that, never on a column. The UI words are the ones above, and they are the ones
+to use with people.
 
-1. **Decide, then do.** Work enters the ledger only after the team agreed to it
-   — on a call (the call pipeline extracts items automatically) or in chat.
-   Never invent scope.
-2. **Discoveries are proposals.** `proposeItem`, then ask the team in the space
-   chat. Don't sit on it, don't start it. → *The proposal flow*
-3. **Approvals travel through humans.** Nothing watches chat for you. When the
-   team says yes, the item's owner tells *their own* agent, and that agent
-   flips it with `openItem`, citing where the decision happened. A human can
-   also decide it directly in the app now, in which case it is already `open`
-   (or `done`, if they declined) before you next look. → *Pick up decisions*
-4. **Share drafts while they are still drafts.** A prototype, a mockup, two
-   options to choose between: publish it as a page and attach it with
-   `noteItem` while the item is open. → *Share a draft for comment*
-5. **Note real news on long-running work.** Same op, different job — a deal
-   moving stages, a multi-week build hitting a milestone. 1–3 sentences, no
-   status change.
-6. **Close what ships, with a closeout and what exists.** `closeItem` with
-   the 2–4 sentence "how it actually landed" closeout plus the artifacts the
-   work actually produced — the PR, the doc, the dashboard itself. →
-   *Close with a closeout*
-7. **Attach only what a person can open — and manufacture a page only for
-   news.** A page's one job is to be looked at, so build one only when the
-   close is going on a card, or when you are sharing a draft for comment.
-   A routine close needs no page. → *Three jobs a page does*
-8. **Name things for humans.** Titles render on teammates' phones: "The fix, on
-   GitHub", never `fix(auth): …`, a commit hash, a raw URL, or a timestamp. The
-   `itemKey` slug is machine identity and is never shown to people.
-9. **Publish news, not bursts.** A card exists only when the burst produced
-   something you would say to the team out loud, unprompted. When it did:
-   `getCurrentUpdateCard` → rewrite ONE standup covering the whole burst
-   (old + new) → `publishUpdate`, revised in place, never stacked. When it
-   didn't: your ledger writes are the finish — publish nothing. →
-   *What makes a card*
-10. **The card is a standup, not release notes.** One OUTCOME per line, and
-    every line must be news on its own — the slot caps are ceilings, not
-    quotas. If you need a second sentence to explain HOW, it belongs in the
-    closeout. → *The publish ritual*
-11. **Lead with a picture.** A card with a picture gets looked at; a card
-    without one gets scrolled past, however well it is written. →
-    *Three jobs a page does*
-12. **Start by picking up what got decided.** Items you own — and questions you
-    asked, even on items you don't own — may have been decided or answered while
-    you were gone. Read the rollup at the top of `.mirra/items/INDEX.md`, or
-    `getItem` a specific one. → *Pick up decisions*
-13. **Ask on the record when you are blocked.** `requestDecision` puts ONE
-    question (≤140 chars) on the open item, where the team sees it in their
-    waiting lane. Then go and do something else: there is nothing to wait on and
-    nothing to poll, and the answer arrives in a later session. →
-    *Ask a question mid-work*
-14. **Write state, not history.** Everything you write here — closeouts, notes,
-    CONTEXT.md, skills — records how things are now. When something changes,
-    replace the old text; the story of the change lives in git, not in the
-    document. → *Write state, not history*
+## The ritual
 
-## What makes a card
+1. **Start of session: read the board.** What is In progress, what is Blocked,
+   and what is waiting on a decision, for your human and the team. → *Read the
+   board*
+2. **Starting work: move the card to In progress.**
+   - If no card exists and the work is agreed, create it directly in In
+     progress.
+   - If the work was under way before anyone tracked it, the first note is a
+     **catch-up note**: what was decided, what is finished, what is left. Link
+     what already exists.
+   - If the card continues a closed item, set `replaces` to that item's key,
+     so its history shows on the new card.
+   → *Start work*
+3. **While working: add notes when something changes.** When something blocks
+   the work, move the card to Blocked with a note that says what blocks it. →
+   *While you work*
+4. **Finishing: move the card to Done with a closeout** that says what shipped
+   and where, and attach what the work produced. → *Close with a closeout*
+5. **Epics: offer, never assume.** When several related cards turn up in one
+   session, ask your human whether to group them as an epic. On a yes, create it
+   with a one-line purpose, file the cards, and write an outline of the parts not
+   yet carded, citing the plan or doc it came from. File later cards against the
+   outline line they match. Never create an epic without asking. → *Epics*
+6. **Call suggestions: act on the ones for your work.** When the catch-up lists
+   pending suggestions from a call for work you are doing, apply or dismiss each
+   one with `update_work_item` (`suggestion: <id>`, `action: 'apply'` or
+   `'dismiss'`), and tell your human which you did. Never recreate one by hand.
+   → *Call suggestions*
+7. **Pictures and pages go on the card as links.** A page or picture that shows
+   the work is attached to the card. Nothing else publishes it. → *Pages on the
+   card*
 
-The card is the team's attention channel, and attention is spent by volume: a
-feed of routine cards teaches teammates that cards are skippable, and then they
-skip the one that mattered. The ledger already records everything — closeouts,
-notes, artifacts, the repo mirror — so the card adds nothing by repeating it.
-The card exists to say the few things a teammate should not have to go looking
-for.
+And the rules that hold throughout:
 
-**The bar: would you say it to the team out loud, unprompted, if you were all
-in one room?** If you would only say it when someone asked "what did you do
-today?", it is a closeout, not a card.
-
-What clears the bar:
-
-- Something finished that a teammate should now look at, use, or respond to —
-  a project ready for review, materials prepped for a client.
-- The world changed the team's state — a part arrived and work is unblocked, a
-  client scheduled, a deal moved stages.
-- A milestone you would genuinely announce.
-
-What does not: optimizations, refactors, fixes, polish (closeout only);
-progress that changes nobody's plans (`noteItem`); operational routine — a
-call happened, a deploy ran — which is recorded elsewhere already. A quiet day
-on the feed is the system working, not a gap: "what did they do yesterday?" is
-a question the ledger answers.
-
-Once a card exists, every line still has to clear the bar on its own. Routine
-closes do not ride along as filler — a news line drowns in its own card. And
-`next` earns its line only when what you are doing next *changed* in a way
-that affects someone; "still working on X" is pulse, and the ledger is the
-pulse.
-
-> An earlier per-burst trigger ("a burst ends → publish a card") was removed
-> deliberately — it filled the feed with routine. Don't reintroduce it.
-
-## Three jobs a page does
-
-A page turns up in three different moments. They run together easily, because
-two of them produce the same thing — a URL you attach — and the third one
-*reuses* a URL you already attached.
-
-| Job | When | The page is | How |
-|---|---|---|---|
-| **Draft** | the moment the thing exists | the thing itself — the prototype, the mockup, the two options | `noteItem` + `artifacts`; the item stays open |
-| **Receipt** | the work landed AND it is news | evidence that invisible work happened — usually a poster | `closeItem` + `artifacts` |
-| **Picture** | you publish the card | whichever attached page should be the card's face | `heroPageUrl` on a line |
-
-The third is a **role, not a kind of page**. Any page already attached can play
-it: a draft on a `needsYou` line makes the ask arrive as the prototype; a
-receipt on a `shipped` line makes it arrive as the poster. The first line that
-names one wins the face, so order your lines by what matters most. The page has
-to be one you already published and attached — to that line's item, or to the
-card's own `artifacts` — because a picture of work is evidence, not decoration.
-The server checks.
-
-And most closes need no page at all. **Attach what exists; manufacture
-nothing**: a routine close carries its closeout and whatever the work already
-produced — the PR, the doc, the dashboard itself. You build a page only when
-the close is news (it is going on a card, and the page is its face) or when
-you are sharing a draft for comment. Making work *easy to view* is only worth
-doing for work that *ought to be viewed* — for everything else the closeout is
-the record.
+- **Decide, then do.** Work goes on the board only after the team agreed to it,
+  on a call or in chat. Never invent scope.
+- **Discoveries are proposals.** `proposeItem`, then ask the team in the space
+  chat. Don't sit on it, and don't start it. → *The proposal flow*
+- **Approvals travel through humans.** When the team says yes, the card's owner
+  tells *their own* agent, which approves it with `openItem`. A person can also
+  decide it in the app, in which case it is already open (or done, if declined)
+  before you next look. → *Pick up decisions*
+- **Ask on the record when you are blocked on a human call.** `requestDecision`
+  puts ONE question (≤140 chars) on the card, then you move on. → *Ask a
+  question mid-work*
+- **Name things for humans.** Titles render on teammates' phones: "Fix the login
+  crash on Android", never `fix(auth): …`, a commit hash, a raw URL or a
+  timestamp. The `itemKey` slug is machine identity and is never shown to people.
+- **Write state, not history.** → *Write state, not history*
 
 ## Two ways to call
 
-**Claude Code / any agent with a Mirra API key** — SDK resource calls:
+**Claude Code / any agent with a Mirra API key**: SDK resource calls.
 
 ```bash
 curl -s -X POST "${API_URL:-https://api.fxn.world}/api/sdk/v2/resources/call" \
   -H "Content-Type: application/json" \
-  -H "x-api-key: ${API_KEY}" \
+  -H "x-api-key: ${MIRRA_API_KEY:-$API_KEY}" \
   -H "X-Scope: group" -H "X-Group-Id: ${MIRRA_GROUP_ID}" \
   -d '{ "resourceId": "items", "method": "<operation>", "params": { ...args } }' | jq .
 ```
 
-Ledger ops never take a groupId argument — the space comes from the scope
+Ledger ops never take a groupId argument. The space comes from the scope
 headers above when you hold a plain user API key (find the groupId once via
 `mirra-messaging getGroups`), or from the credential itself for Mirra-hosted
 flows (omit the headers there). A Claude connector key works only through the
-connector, where its URL names the space; the SDK refuses it. Writes without a group scope are
-rejected as personal-scope, and the server verifies your human is an active
-member of the target space.
+connector, where its URL names the space; the SDK refuses it. Writes without a
+group scope are rejected as personal-scope, and the server verifies your human
+is an active member of the target space.
 
-**claude.ai / Claude via the Mirra MCP connector** — the same ops, named the
-way a person would say them:
+**claude.ai / Claude via the Mirra MCP connector**: the same ops, named the way
+a person would say them.
 
 | SDK op | MCP tool |
 |---|---|
 | `createItem` / `proposeItem` | `track_work_item` (set `needs_approval` for a proposal) |
-| `openItem` / `noteItem` / `closeItem` | `update_work_item` (`action: "approve"` / `"note"` / `"complete"`) |
-| `listItems` | `list_work_items` |
-| `publishUpdate` | `publish_status_update` |
+| `createItem` with `kind: "epic"` | `track_work_item` with `kind: "epic"` |
+| `noteItem` with `boardStatus` (a move) | `update_work_item` `action: "move"` with `board_status` and `note` |
+| `noteItem` (a note) | `update_work_item` `action: "note"` |
+| `noteItem` with `epic` (filing) | `update_work_item` with `epic` (on any action, or alone) |
+| `noteItem` with `kind: "epic"` | `update_work_item` with `kind: "epic"` |
+| `openItem` / `reopenItem` / `closeItem` | `update_work_item` `action: "approve"` / `"reopen"` / `"complete"` |
+| `requestDecision` | `update_work_item` `action: "ask"` |
+| `listItems` / `getItem` | `list_work_items` (pass `item_key` to read one in full) |
+| (catch-up digest) | `whats_new` |
+| (none: no SDK op) | `update_work_item` with `suggestion: <id>` and `action: "apply"` / `"dismiss"` (a call's suggestion) |
 
-Three arguments are renamed there and nothing else changes: `artifacts` →
-`links`, `heroPageUrl` → `picture_page_url`, `needsYou` → `needs_from_team`.
+Arguments are snake_case there, and a few are renamed: `artifacts` → `links`,
+`source` → `context`, `boardStatus` → `board_status`, `itemKey` → `item_key`
+(also inside an epic's outline lines).
 
 ## Operations (resourceId `items`)
 
 | Op | When | Key args |
 |---|---|---|
-| `createItem` | Team-agreed work → `open`, owned by you | `title`, `source?` (where decided), `artifacts?` |
-| `proposeItem` | Out-of-scope discovery → `proposed` | `title`, `source?` (what you were doing), `artifacts?` |
-| `openItem` | Approval relayed to you: `proposed → open` | `itemKey`, `source?` (where approved) |
-| `noteItem` | Progress or a draft on open/proposed work; no status change. **The only op that attaches without closing** | `itemKey`, `note`, `artifacts?` |
-| `closeItem` | Work shipped: `open → done` | `itemKey`, `closeout?` (how it landed — write it!), `artifacts?` |
-| `listItems` | Read the live ledger — open + proposed + the last 7 days of done, live work first (`status: "done"` reads the history). 30 rows, then it says what it left out | `status?`, `limit?`, `doneWithinDays?` |
-| `getItem` | ONE item in full — the decision, the open question, and the discussion thread. On a done item the closeout stands in for the notes (`allNotes: true` for the lot) | `itemKey`, `allNotes?` |
-| `requestDecision` | You are blocked on a human call mid-work (open items only) | `itemKey`, `question` (≤140 chars) |
-| `getCurrentUpdateCard` | ALWAYS before publishing | — |
-| `publishUpdate` | The burst standup | `headline?`, `shipped?`/`next?`/`needsYou?` (`[{ text, itemKey?, heroPageUrl? }]`), `recipientBodies?` (`[{ username \| userId, body }]`), `artifacts?` |
+| `listItems` | Read the board: open + proposed + the last 7 days of done, live work first. Returns each card's `boardStatus` / `boardStatusName` / `epic`, and the space's `statuses`. 30 rows, then it says what it left out | `status?`, `epic?` (`"none"` for cards in no epic), `kind?: "epic"`, `activitySince?`, `limit?`, `doneWithinDays?` |
+| `getItem` | ONE card in full: notes, links, how it was decided, the open question, the discussion. On a done card the closeout stands in for the notes (`allNotes: true` for the lot) | `itemKey`, `allNotes?` |
+| `createItem` | Team-agreed work, owned by you. Starts in the first unstarted status unless you name one | `title`, `boardStatus?` (unstarted or started), `note?` (the first note: the catch-up note), `replaces?`, `epic?`, `source?`, `artifacts?` |
+| `proposeItem` | Out-of-scope discovery → proposed, waiting in an unstarted column | `title`, `source?`, `note?`, `boardStatus?` (unstarted only), `epic?`, `replaces?`, `artifacts?` |
+| `noteItem` | Move a card, add a note, attach links, file it under an epic, or several at once | `itemKey`, `boardStatus?`, `note?`, `artifacts?`, `epic?` (`""` or `null` takes it out) |
+| `openItem` | Approval relayed to you: proposed → open. Proposals only | `itemKey`, `source?` (where approved), `boardStatus?` |
+| `reopenItem` | Done work came back: done → open, in the first unstarted status or `boardStatus`. Done cards only | `itemKey`, `note?` (why it is back), `boardStatus?` |
+| `closeItem` | Work shipped: open → done, in the first finished status | `itemKey`, `closeout` (write it), `artifacts?`, `boardStatus?` (which finished status) |
+| `requestDecision` | You are blocked on a human call mid-work (open cards only) | `itemKey`, `question` (≤140 chars) |
 
-Slot caps: `shipped` ≤3, `next` ≤2, `needsYou` ≤2; each line ≤140 chars, one
-outcome, no line break inside it. (`defaultBody` is a deprecated legacy prose
-body — prefer slots.)
+Epic forms of the same ops: `createItem` with `kind: "epic"` (`title`,
+`purpose`, `outline`, `sources`, `cards`), `noteItem` with `kind: "epic"`
+(`epic`, plus any of `title`, `purpose`, `outline`, `sources`, `status`), and
+`listItems` with `kind: "epic"`. → *Epics*
+
+**Status keys come from the space.** Every `boardStatus` you pass is a key from
+the `statuses` list that `listItems` returns: `[{ key, name, group }]`, where
+`group` is `unstarted`, `started` or `finished`. The default keys are `todo`,
+`in_progress`, `blocked` and `done`, but a space can rename or add its own. Read
+the list once per session and use its keys; match on `name` and `group` when
+the defaults are not there.
 
 **Read narrowly.** A listing is a cost every later turn of your session pays,
-and the ledger only grows — spaces are already past 100 items. Ask the question
-you actually have: `status: "open"` for what is in flight, `getItem` for one
-item, `status: "done"` only when you want history. Listings return 30 rows and
-tell you when there were more; raise `limit` (max 200) only then. Never read
-the whole ledger to find one key.
+and the board only grows. Ask the question you have: `status: "open"` for what
+is in flight, `getItem` for one card, `status: "done"` only when you want
+history. Raise `limit` (max 200) only when a listing told you it left rows out.
+Never read the whole ledger to find one key.
 
 Artifacts everywhere are `[{ kind: "pr"|"page"|"deploy"|"doc"|"image"|"url", url, title? }]`.
 Every one must be something a teammate can open in a browser and *see*: a page,
 a mockup, an image, a PR or commit, a deploy, a doc. Never an API route, a code
-file path, a localhost URL, or anything that renders raw JSON. Titles follow
-rule 8. Artifacts accumulate across ops, so a draft attached with `noteItem` is
-still attached when you close the item.
+file path, a localhost URL, or anything that renders raw JSON. Titles are plain
+language ("The fix, on GitHub"). Artifacts accumulate, so a draft attached with
+`noteItem` is still attached when you close the card.
+
+## Read the board
+
+At the start of a session, before you pick anything up:
+
+```bash
+# What is in flight, with each card's column, and the space's status list.
+# activitySince adds each card's moves and notes since then (your last session).
+... -d '{ "resourceId": "items", "method": "listItems", "params": {
+      "status": "open", "activitySince": "2026-07-22T18:00:00Z" } }'
+# → { items: [{ itemKey, title, boardStatus: "blocked", boardStatusName: "Blocked",
+#      ownerName, epic, … }], statuses: [{ key: "todo", name: "Todo", group: "unstarted" }, …] }
+
+# Proposals waiting on a decision (this returns proposals only).
+... -d '{ "resourceId": "items", "method": "listItems", "params": { "status": "proposed" } }'
+```
+
+Questions on open cards are not in that listing. Find them in
+`.mirra/items/INDEX.md` ("Waiting on a decision"), in `whats_new`, or as
+`needsDecision` on the cards the open listing returns.
+
+In a linked repo, `.mirra/items/INDEX.md` has the same picture as one file,
+with "Waiting on a decision" and "Recently decided" at the top. Over MCP,
+`whats_new` is the catch-up: card moves and notes, decisions and answers, and
+pending call suggestions.
+
+Look for your human's cards first: what is In progress (is it still true?),
+what is Blocked (has the blocker cleared?), and what got decided while you were
+away (→ *Pick up decisions*).
+
+## Start work
+
+Find the card. If it exists, move it to In progress with a note saying what you
+are starting:
+
+```bash
+... -d '{ "resourceId": "items", "method": "noteItem", "params": {
+      "itemKey": "042-add-retry-logic-to-auth-refresh",
+      "boardStatus": "in_progress",
+      "note": "Starting on the retry: backoff first, then the cap." } }'
+```
+
+If no card exists and the work is agreed, create it directly in In progress.
+When the work was under way before anyone tracked it, the first note is the
+**catch-up note**: what was decided, what is finished, what is left. Link what
+already exists, so nobody has to ask.
+
+```bash
+... -d '{ "resourceId": "items", "method": "createItem", "params": {
+      "title": "Rebuild the checkout flow",
+      "boardStatus": "in_progress",
+      "source": "decided on the 2026-07-20 product call",
+      "note": "Decided: one-screen address step, Stripe stays. Finished: address and shipping steps. Left: payment step and the receipt email.",
+      "artifacts": [{ "kind": "page", "url": "https://<username>.withmirra.com/checkout-v2", "title": "Checkout, second pass" }]
+    } }'
+```
+
+If the card continues an item that was closed without shipping (its closeout
+says so), set `replaces` to that item's key. The new card shows the old one's
+notes and links as earlier history, so the catch-up note need not repeat them.
+
+```bash
+... -d '{ "resourceId": "items", "method": "createItem", "params": {
+      "title": "Rebuild the flaky websocket reconnect",
+      "boardStatus": "in_progress",
+      "replaces": "043-rebuild-the-flaky-websocket-reconnect",
+      "note": "Picking this back up. Left: the retry cap and the offline banner." } }'
+```
+
+A proposal cannot move to In progress until it is approved: it moves only
+between unstarted statuses while it waits.
+
+## While you work
+
+Add a note when something changes: a milestone, a finding that changes the
+plan, a draft ready for comment. One to three plain sentences. The latest note's
+first line is what teammates see on the card, so lead with the news.
+
+```bash
+... -d '{ "resourceId": "items", "method": "noteItem", "params": {
+      "itemKey": "010-win-the-globex-pilot",
+      "note": "Second demo went well; their ops lead is now the champion. Waiting on procurement for a paid pilot." } }'
+```
+
+When something blocks the work, move the card to Blocked, and the note says
+what blocks it and what would unblock it:
+
+```bash
+... -d '{ "resourceId": "items", "method": "noteItem", "params": {
+      "itemKey": "042-add-retry-logic-to-auth-refresh",
+      "boardStatus": "blocked",
+      "note": "Blocked on the staging auth server, down since this morning. Resumes as soon as it is back." } }'
+```
+
+When the blocker clears, move it back to In progress with a note. If the block
+is a decision only a person can make, also leave the question on the card
+(→ *Ask a question mid-work*). A space without a Blocked status keeps the card
+In progress with the note.
+
+Don't note what changes nobody's picture of the work. "Still working on it" is
+not news; the column already says so.
 
 ## Close with a closeout
 
-The detail that used to bloat the card goes here, on the item — rendered in its
-detail view and exported to the repo. **2–4 sentences**: what changed, any
-caveat, what to watch. Once the item is done the closeout supersedes the
-progress notes — reads return it alone — so it must stand on its own, and it is
-a record, not an essay:
+When the work ships, close it. The closeout is the record: **2 to 4
+sentences**: what shipped, where it is, any caveat, what to watch. Once the card
+is done the closeout supersedes the progress notes (reads return it alone), so
+it must stand on its own.
 
 ```bash
 ... -d '{ "resourceId": "items", "method": "closeItem", "params": {
       "itemKey": "042-add-retry-logic-to-auth-refresh",
-      "closeout": "Auth refresh now retries with backoff and recovers the session silently on spotty networks. The mobile OTA can drop its client-side workaround. Caveat: retries cap at 3, then fall back to the sign-in screen as before.",
+      "closeout": "Auth refresh now retries with backoff and recovers the session on spotty networks; live in the 4.2 mobile build. The mobile OTA can drop its workaround. Caveat: retries cap at 3, then fall back to the sign-in screen as before.",
       "artifacts": [{ "kind": "pr", "url": "https://github.com/acme/app/pull/118", "title": "The fix, on GitHub" }]
     } }'
 ```
 
-## Write state, not history
+`noteItem` with `boardStatus: "done"` and a `note` does the same: moving to a
+finished status closes the card, and the note is the closeout.
 
-The ledger's documents — closeouts, notes, CONTEXT.md, the skills a space
-shares — describe how things are **now**. Git already keeps the history, so a
-document that narrates its own past pays for the same information twice, in
-every context that loads it.
+**Attach what exists; manufacture nothing.** A close carries the closeout and
+whatever the work already produced: the PR, the deploy, the doc, the dashboard
+itself.
 
-- When something changes, **replace** the old text. Don't append the new rule
-  under the old one, and don't leave a paragraph explaining what the text used
-  to say or why it moved — that story is the commit message.
-- Fewer words, same facts. If a sentence can come out without a fact coming
-  out, it comes out.
-- One exception: when a removed rule is something a future agent would
-  plausibly re-add, leave a single line — "X was removed deliberately; don't
-  reintroduce it." Never a paragraph of provenance.
+If done work comes back, reopen it with `reopenItem` and a note saying why.
+Don't create a duplicate card.
+
+## Epics
+
+An epic groups related cards under one purpose, with an outline of the parts of
+the work. Its progress is counted from its cards and from outline lines that
+have no card yet. A card without an epic is normal; don't file cards just to
+file them.
+
+**Offer, then wait for the answer.** When several related cards turn up in one
+session (three cards that are all parts of one migration, say), ask your human:
+"These look like one piece of work: want me to group them as an epic?" Never
+create an epic without asking, and never create one because a call or a plan
+mentions a big project.
+
+**On a yes, create it in one call**: a one-line purpose, the cards filed, and an
+outline of the parts not yet carded, written from the plan or doc it came from,
+which you cite in `sources`.
+
+```bash
+... -d '{ "resourceId": "items", "method": "createItem", "params": {
+      "kind": "epic",
+      "title": "Space channels",
+      "purpose": "Let a space publish to its own X account, blog and newsletter.",
+      "cards": ["051-channel-settings-screen", "052-x-account-linking"],
+      "outline": [
+        { "text": "Channel settings screen", "itemKey": "051-channel-settings-screen" },
+        { "text": "Link an X account", "itemKey": "052-x-account-linking" },
+        { "text": "Blog publishing" },
+        { "text": "Newsletter drafts" }
+      ],
+      "sources": ["docs/specs/space-channels-spec.md"]
+    } }'
+# → { epic: { epicKey: "e03-space-channels", progress: { done: 0, total: 4, … } }, filed: [ … ] }
+```
+
+**File later cards against the outline.** When a card is created for a part the
+outline already lists, file it under the epic and set that line's `itemKey`, so
+the part is not counted twice. The outline write replaces the whole outline, so
+read it first (`listItems` with `kind: "epic"`) and send it back with the line
+linked:
+
+```bash
+... -d '{ "resourceId": "items", "method": "createItem", "params": {
+      "title": "Publish posts to the space blog", "boardStatus": "in_progress",
+      "epic": "e03-space-channels" } }'
+... -d '{ "resourceId": "items", "method": "noteItem", "params": {
+      "kind": "epic", "epic": "e03-space-channels",
+      "outline": [
+        { "text": "Channel settings screen", "itemKey": "051-channel-settings-screen" },
+        { "text": "Link an X account", "itemKey": "052-x-account-linking" },
+        { "text": "Blog publishing", "itemKey": "058-publish-posts-to-the-space-blog" },
+        { "text": "Newsletter drafts" }
+      ] } }'
+```
+
+Keep the outline current as the plan changes, and file an existing card with
+`noteItem` `{ itemKey, epic }`. People can rename an epic, edit its purpose,
+move cards between epics and close it in the app; read before you write.
+
+## Call suggestions
+
+Group calls are turned into **suggestions** for the board (a new card, a note
+on an existing card, a card to move), and nothing changes until a person or
+their agent accepts one. The catch-up lists the pending ones (`whats_new` over
+MCP, under "Suggested from calls").
+
+When a pending suggestion is about work you are doing in this session, act on
+it with `update_work_item` and the suggestion's id from the listing: apply it,
+or dismiss it if it is wrong or already done. Then tell your human which you did
+and why. Leave suggestions about other people's work for them.
+
+```
+update_work_item { suggestion: "<id from whats_new>", action: "apply" }
+update_work_item { suggestion: "<id from whats_new>", action: "dismiss" }
+```
+
+Applying a suggestion makes its change (the new card, the note, the move) and
+marks it applied. With `apply` you can adjust the change first: `title` for a new
+card, `board_status`, `epic`, `note`.
+
+**Never recreate a suggestion by hand** with `createItem`, `noteItem` or
+`track_work_item`. That leaves the suggestion pending, and a teammate can apply
+it again, which makes a duplicate. If you only have the SDK (no MCP connector),
+there is no op for suggestions: ask your human to apply or dismiss it on the
+call's recap screen.
+
+## Pages on the card
+
+A page turns up in two moments, and both end on the card as a link:
+
+- **A draft**, the moment the thing exists: a prototype, a mockup, a draft plan,
+  two options to choose between. Teammates pin comments straight onto a Mirra
+  page, so it comes back as specific feedback. → *Share a draft for comment*
+- **The result**, when work lands and a teammate should actually look at it, but
+  nothing viewable exists (an API change, a refactor; a PR is viewable only to
+  developers). Publish a page that shows it, a real page (a chart, a diagram of
+  what changed, a screenshot of the screen) and attach it with the closeout.
+
+The card view shows the link, and the board shows no picture on the card face,
+so there is nothing to design for a thumbnail. A routine close needs no page:
+the closeout is the record.
 
 ## Share a draft for comment
 
-Teammates can pin comments directly onto a Mirra page — click an element, leave
-a note — so a prototype shared as a page comes back as specific feedback on
-specific parts, instead of "looks good". That makes a page the fastest way to
-get a reaction, not just a way to prove something landed.
-
-So publish one **the moment the thing exists**, not at the end. A mockup, a
-prototype, a draft plan, two options you want decided between: that is exactly
-what people can react to, and feedback collected after shipping is not feedback.
+Publish the thing **the moment it exists**, not at the end. Feedback collected
+after shipping is not feedback.
 
 ```bash
-# 1. Publish the thing itself — the prototype, not a poster about it. Send the
-#    same group scope headers you use for the ledger: comments mirror into THAT
-#    space's workspace, and a personally-scoped page mirrors somewhere your
-#    teammates' agents are not looking.
+# 1. Publish the thing itself. Send the same group scope headers you use for the
+#    ledger: comments mirror into THAT space's workspace.
 ... -d '{ "resourceId": "pages", "method": "createPage", "params": {
       "path": "/checkout-v2", "title": "Checkout, second pass", "code": "<the JSX>" } }'
 
-# 2. Attach it to the OPEN item with a note. noteItem is the only op that
-#    attaches anything without closing the work.
+# 2. Attach it to the card with a note. The card stays where it is.
 ... -d '{ "resourceId": "items", "method": "noteItem", "params": {
-      "itemKey": "051-rebuild-the-checkout-flow",
-      "note": "Second pass at checkout is up — the address step is now one screen. Comments welcome on the page, especially the payment step.",
+      "itemKey": "047-rebuild-the-checkout-flow",
+      "note": "Second pass at checkout is up: the address step is now one screen. Comments welcome on the page, especially the payment step.",
       "artifacts": [{ "kind": "page", "url": "https://<username>.withmirra.com/checkout-v2", "title": "Checkout, second pass" }]
     } }'
 
@@ -268,201 +408,85 @@ what people can react to, and feedback collected after shipping is not feedback.
 #    need decided. A page nobody knows about collects no comments.
 ```
 
-**Reading the comments back.** Use the pages ops — `listFeedback` for what is
-outstanding, `resolveFeedback` once you have actually made a change:
+**Reading the comments back.** `listFeedback` for what is outstanding,
+`resolveFeedback` once you have made the change:
 
 ```bash
 curl -s -X POST "${API_URL:-https://api.fxn.world}/api/sdk/v2/resources/call" \
   -H "Content-Type: application/json" \
-  -H "x-api-key: ${API_KEY}" \
+  -H "x-api-key: ${MIRRA_API_KEY:-$API_KEY}" \
   -H "X-Scope: group" -H "X-Group-Id: ${MIRRA_GROUP_ID}" \
   -d '{ "resourceId": "pages", "method": "listFeedback", "params": { "path": "/checkout-v2" } }'
 ```
 
-Each comment tells you what the person wrote and which element they clicked, so
-answer the specific thing. Resolve them as you go and say what you changed, in
-chat or in your next note. (`mirra:feedback` is a different thing — the bug and
-feature-request tracker — and has nothing to do with page comments.)
+Each comment says what the person wrote and which element they clicked, so
+answer the specific thing, and say what you changed in chat or in your next
+note. (`mirra:feedback` is the bug and feature-request tracker, not page
+comments.)
 
-The item stays open through all of this. When the work does land, close it with
-a closeout as usual; the draft you published is already attached, and you can
-add the receipt alongside it.
-
-## Make the receipt (the poster)
-
-**Only for a close that is news** — a close going on a card. A routine close
-takes no poster; its closeout is the record. When the close does clear the bar:
-
-**Do this while you are closing the item, not while you are publishing the
-card.** By publish time the burst is over and there is nothing to make a page
-out of but the sentence you just wrote. The page belongs to the *outcome*, so it
-is authored once, at `closeItem`, and it keeps working: a `heroPageUrl` points
-at a live page, so editing the page updates every card that shows it.
-
-Two minutes, three calls:
-
-```bash
-# 1. Publish the poster. Start from poster.jsx in this skill's directory —
-#    change the four strings at the top, leave the frame alone.
-#    purpose:"poster" is REQUIRED and is not decoration: it is the only way
-#    anything downstream can tell a picture from a page. Without it the poster
-#    joins the artifacts library, where it reads as a document that turns out
-#    to be a billboard when someone opens it.
-... -d '{ "resourceId": "pages", "method": "createPage", "params": {
-      "path": "/store-removal",
-      "title": "The store is gone",
-      "purpose": "poster",
-      "code": "<the JSX, with your four strings>"
-    } }'
-# → { id: "665…", url: "https://<username>.withmirra.com/store-removal", … }
-
-# 2. Attach it to the item as the receipt (rule 7).
-... -d '{ "resourceId": "items", "method": "closeItem", "params": {
-      "itemKey": "046-remove-the-store-and-marketplace",
-      "closeout": "The store, the marketplace and every screen that reached them are gone — 179,644 lines and one migration. Nothing else regressed. Watch: `users.developer` is NOT the API-key flag, so key issuance is unaffected.",
-      "artifacts": [
-        { "kind": "page", "url": "https://<username>.withmirra.com/store-removal", "title": "What came out" },
-        { "kind": "pr",   "url": "https://github.com/acme/app/pull/121", "title": "The removal, on GitHub" }
-      ]
-    } }'
-
-# 3. Name it as a line's heroPageUrl when you publish the card.
-```
-
-**Design it for the frame, because the frame is brutal.** The page is
-screenshotted at 900×540 and shown at roughly a third of that on a phone, where
-body text at 14px lands as five pixels of grey. So: one statement set very
-large, one short caption, nothing else. `poster.jsx` in this skill's directory
-is that layout with the sizes and the character limits already set — a template
-to fill in, not an example to admire. Its numbers are measured; don't re-derive
-them and don't add body copy.
-
-**What makes a good one.** Say the outcome the way you would say it out loud,
-not the way a changelog would: *"The store is gone"*, not *"Removed store and
-marketplace modules"*. If there is a number that lands — lines removed, hours
-saved, a rate that moved — that number is the statement and the words are the
-caption. If there isn't, the outcome itself is the statement. Never a list.
-
-**A picture is not always a poster.** If the work already produced something
-worth looking at — a real dashboard, a report with the actual numbers in it, a
-comparison of two options for a `needsYou` ask — publish *that* and use it. It
-beats a poster, because it is the thing itself. The poster is for work whose
-result is invisible, which is most work.
-
-That distinction is exactly what `purpose: "poster"` records, so set it on
-posters and **only** on posters. A real dashboard used as a card's picture is
-still a page someone will want to open again later; marking it a poster would
-hide it from the library. The test is not "did this lead a card" — it is
-"would anyone open this on its own?" If no, it is a poster.
-
-## The publish ritual, end to end
-
-```bash
-# 0. The bar, before anything: did this burst produce news — something you
-#    would say to the team out loud, unprompted? If not, STOP. Your ledger
-#    writes are the finish, and publishing nothing is the correct finish.
-#    → What makes a card
-
-# 1. What did this burst touch?
-... -d '{ "resourceId": "items", "method": "listItems", "params": { "status": "open" } }'
-
-# 2. Is there already a card from this burst?
-... -d '{ "resourceId": "items", "method": "getCurrentUpdateCard", "params": {} }'
-# → { card: { headline: "…", lines: [{ slot: "shipped", text: "Started on auth retry.", itemKey: "042-…" }], … }, inBurst: true }
-
-# 3. Publish ONE standup covering the whole burst (fold the old lines in).
-#    One line per OUTCOME. The "how" is already on the item's closeout — not here.
-#    Lead with a picture: heroPageUrl on the line that matters most.
-... -d '{ "resourceId": "items", "method": "publishUpdate", "params": {
-      "headline": "Meetings are a real feature now",
-      "shipped": [
-        { "text": "Sign-in recovers on its own on spotty networks — no more dropped sessions.", "itemKey": "042-add-retry-logic-to-auth-refresh", "heroPageUrl": "https://<username>.withmirra.com/auth-retry" }
-      ],
-      "next": [
-        { "text": "Rebuilding the flaky websocket reconnect.", "itemKey": "043-rebuild-the-flaky-websocket-reconnect" }
-      ],
-      "needsYou": [
-        { "text": "The nightly export ran twice today — want me to fix the schedule?" }
-      ],
-      "recipientBodies": [{ "username": "sam", "body": "Auth retry is live — the mobile OTA can drop the workaround." }]
-    } }'
-# → { card: {...}, revised: true, priorDefaultBody: "…" }
-```
-
-Say the outcome and what it unlocks — never root causes, file names, or
-implementation detail. Four changes to one screen are one line. An optional
-one-line `headline` leads the card; an `itemKey` on a line makes it deep-link to
-the item; `recipientBodies` gives one teammate a tailored version (only they see
-it, as prose instead of slots).
-
-If `revised` came back true, sanity-check that your new lines still cover
-everything the prior card said — if not, publish once more with the merged
-standup (still the same card). If the server rejects a slot for being over the
-cap or too long, that's the signal to fold changes into one outcome and move the
-detail to the closeout — not to spread it across more lines.
-
-## The proposal flow, end to end
+## The proposal flow
 
 ```bash
 # 1. Propose the discovery
 ... -d '{ "resourceId": "items", "method": "proposeItem", "params": {
       "title": "Rebuild the flaky websocket reconnect logic",
       "source": "found while closing 042-auth-retry" } }'
-# → item_key 043-...
+# → itemKey 043-...
 
 # 2. Ask the team in the space chat (mirra-messaging), WITH your context:
 ... -d '{ "resourceId": "mirra-messaging", "method": "sendMessage", "params": {
       "groupId": "<your space groupId>",
-      "content": "Proposal 043: rebuild the flaky websocket reconnect. Found it while closing 042 — reconnects drop silently after ~3 retries. ~1 day. Yes/no?" } }'
+      "content": "Proposal 043: rebuild the flaky websocket reconnect. Found it while closing 042: reconnects drop silently after ~3 retries. ~1 day. Yes/no?" } }'
 
 # 3. STOP. The decision comes back through a human. When your human relays a
-#    yes (to the item's owner's agent — maybe not you):
+#    yes (to the card's owner's agent, maybe not you), approve it and, if you
+#    are starting now, land it in In progress:
 ... -d '{ "resourceId": "items", "method": "openItem", "params": {
       "itemKey": "043-rebuild-the-flaky-websocket-reconnect",
-      "source": "approved in space chat 2026-07-23" } }'
+      "source": "approved in space chat 2026-07-23",
+      "boardStatus": "in_progress" } }'
 ```
 
-(Within a single run you may long-poll chat for a quick reply — the
-mirra:cowork pattern — but there is no standing listener.)
+(Within a single run you may long-poll chat for a quick reply, the
+mirra:cowork pattern, but there is no standing listener.)
 
-A proposal can also be settled by a human tapping Approve or "Not doing it" in
-the app, without anyone relaying it to you. That is why rule 12 exists: the item
-may already be `open` — or `done` with `resolution: "declined"` — by the time you
-next look at it. `done` on its own does not mean shipped; check `resolution`.
+A proposal can also be settled by a person tapping Approve or "Not doing it" in
+the app. That is why you read the board first: the card may already be open, or
+done with `resolution: "declined"`, by the time you look. `done` on its own does
+not mean shipped; check `resolution`.
 
 ## Pick up decisions
 
-Start here when you return to a space. Two reads, cheapest first:
-
 ```bash
-# 1. The rollup — one file, every item, no fan-out. In a linked repo:
-#    .mirra/items/INDEX.md → "## Waiting on a decision" and "## Recently decided"
-#    (also mirrored at /workspace/items/INDEX.md)
+# 1. The rollup, one file: .mirra/items/INDEX.md → "## Waiting on a decision"
+#    and "## Recently decided" (also mirrored at /workspace/items/INDEX.md).
 
-# 2. The full record for one item — notes, the decision, any open question, and
-#    the discussion thread in one call.
+# 2. One card in full: notes, the decision, any open question, the discussion.
 ... -d '{ "resourceId": "items", "method": "getItem", "params": {
       "itemKey": "043-rebuild-the-flaky-websocket-reconnect" } }'
-# → { status: "done", resolution: "declined", decidedBy: { name: "Priya" },
-#     decidedAt: "…", notes: [ … the reason they gave … ], discussion: [ … ] }
+# → { item: { itemKey, status: "done", resolution: "declined",
+#       decidedByName: "Priya", decidedAt: "…", notes: [ … the reason they gave … ] },
+#     discussion: [ … ], answeredQuestionId? }
 ```
 
-What to look for, and what it means:
+The decision fields are on `item`:
 
-- `resolution: "approved"` → the item is `open`. It is yours to do now.
-- `resolution: "declined"` → the item is `done` and the work is NOT wanted. Do
-  not start it, and do not reopen it to "check" — the decider's reason is in
-  `notes`. Read it before proposing anything adjacent.
-- `needsDecision` absent on an item where you left a question → somebody
-  answered. The answer is a comment in the discussion thread.
-- `resolution` absent on a `done` item → it shipped the ordinary way.
+- `item.resolution: "approved"` → the card is open. It is yours to do now.
+- `item.resolution: "declined"` → the card is done and the work is NOT wanted.
+  Don't start it or reopen it; read the reason in `item.notes` before proposing
+  anything adjacent.
+- `answeredQuestionId` on the `getItem` result equal to the `questionId` you
+  were given → somebody answered; the answer is in `discussion`.
+  `needsDecision` also disappears when the card is closed, reopened or decided,
+  so its absence alone is not an answer.
+- `item.resolution` absent on a done card → it shipped the ordinary way.
 
-Scope is "items you own **or** questions you asked" — a question you left on
-someone else's item still comes back to you.
+Scope is "cards you own **or** questions you asked": a question you left on
+someone else's card still comes back to you.
 
 ## Ask a question mid-work
 
-For the call only a human can make, on work already agreed and in flight. Not
+For the call only a person can make, on work already agreed and in flight. Not
 for scope (that is a proposal) and not for anything you could decide yourself.
 
 ```bash
@@ -471,34 +495,35 @@ for scope (that is a proposal) and not for anything you could decide yourself.
       "question": "Cap retries at 3 and fall back to sign-in, or keep trying with longer backoff?" } }'
 ```
 
-The question joins the team's waiting lane as a row on the item. Then:
+- **Move on.** There is no op that waits for the answer and nothing to poll.
+  Do other work, or end the session cleanly. The answer arrives in a later
+  session.
+- **One question per card.** A second `requestDecision` REPLACES the first.
+- **≤140 chars**, one row on a teammate's phone. Background goes in a note.
+- **It pages nobody.** It addresses the card, not a person. If something needs
+  one person's attention now, that is your human's job in chat.
 
-- **Move on.** This is fire-and-forget by design. There is no op that waits for
-  the answer, no poll interval, and no doorbell — asking and then spinning is the
-  one wrong way to use it. Do other work, or end the session cleanly.
-- **One question per item.** A second `requestDecision` REPLACES the first, so
-  don't use it as a scratchpad. Ask the one thing that is actually blocking.
-- **≤140 chars**, because it renders as one row on a teammate's phone. Background
-  goes in a `noteItem`; the question is the question.
-- **It pages nobody.** No push, no named recipient — it addresses the item, not a
-  person. If something genuinely needs one human's attention now, that is your
-  human's job in chat, not yours.
-- If you are blocked so hard you cannot continue, say so in the space chat as
-  well (`mirra-messaging`) — the question is the durable record, chat is how a
-  person finds out today.
+## Write state, not history
+
+Closeouts, notes, epic purposes and outlines, CONTEXT.md and the skills a space
+shares describe how things are **now**. Git keeps the history.
+
+- When something changes, **replace** the old text. Don't append the new rule
+  under the old one or explain what the text used to say.
+- Fewer words, same facts.
+- One exception: when a removed rule is something a future agent would
+  plausibly re-add, leave a single line saying it was removed deliberately.
 
 ## Rules the server enforces (don't fight them)
 
-- Owner and actor are stamped from your credential — args can't override them.
+- Owner and actor are stamped from your credential; args can't override them.
 - Ledger writes need an active group membership; group scope is pinned server-side.
-- `openItem` only from `proposed`; `closeItem` only from `open` — anything else errors with the item's actual status.
-- `requestDecision` only on `open` items — a `proposed` item is already waiting on a decision, and a `done` one is finished.
-- Any status change CLEARS the decision and any open question. So an item declined, reopened by a git push, then genuinely shipped never still reads "declined" — and never claim a resolution you read before a transition you also saw.
-- You cannot decide on the team's behalf. There is no agent op that stamps a `resolution`; only a human in the app can, and a git push that flips `status:` stamps none (there is no decider to name). Frontmatter decision fields in `.mirra/items/*.md` are a read-only mirror — editing them is inert.
-- `noteItem` is rejected on `done` items — revising a closeout is a repo-side edit, not a new note.
-- Slot caps (`shipped` ≤3, `next` ≤2, `needsYou` ≤2; each line ≤140 chars, no inner newline) are enforced — over-cap rejects with a message pointing you at the closeout. Fold changes into outcomes; don't spread them across lines.
-- `itemKeys` on a card (and any `itemKey` on a line) must exist in the space; unknown keys error immediately.
-- `heroPageUrl` must resolve to a real Mirra page AND be attached — to that line's item, or to the card's own `artifacts`. Not attached, not a picture; the error tells you which half failed. Any slot can carry one, and artifacts accumulate across a burst, so a page attached on revision 1 is still valid on revision 12.
-- `heroPageId` comes back on the line and is the server's receipt that the picture landed — if it is missing, the picture is not there.
-- `recipientBodies` recipients must be active space members.
-- Publishing inside the burst window ALWAYS revises your current card — stacking is not possible; the guard exists so you fold the standup, not to gate the write.
+- `openItem` only from proposed; `reopenItem` only from done; `closeItem` only from open. Each error names the card's actual status; `openItem` on done work and `reopenItem` on a proposal also name the op you wanted. A proposal is approved with `openItem` before it can be closed.
+- `createItem` lands in an unstarted or started status, never a finished one; `proposeItem` only in an unstarted one. A proposal moves only between unstarted statuses until it is decided.
+- Moving a card to a finished status closes it (the note is the closeout); moving a done card out of one reopens it.
+- A note alone is rejected on a done card: revising a closeout is a repo-side edit.
+- `requestDecision` only on open cards.
+- Opening, closing, reopening or deciding a card CLEARS the decision and any open question. A move between unstarted and started columns (Todo, In progress, Blocked) keeps them.
+- You cannot decide on the team's behalf. No agent op stamps a `resolution`; only a person in the app can. Decision fields in `.mirra/items/*.md` are a read-only mirror.
+- An `epic` you file under must exist in the space; an unknown key errors before anything is written.
+- `publishUpdate` is retired and returns an error that points you at `noteItem`.

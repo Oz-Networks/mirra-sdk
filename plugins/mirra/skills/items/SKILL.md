@@ -1,12 +1,12 @@
 ---
 name: items
-description: "Use Mirra to the space's shared work-ledger. items are agreed work with status (open/proposed/done), an owner, artifact links, and progress notes; every teammate's home f.... Covers all Work Items SDK operations via REST API."
+description: "Use Mirra to the space's shared work-ledger, shown to the team as a kanban board of cards. items (cards) are agreed work with a status (open/proposed/done), a board colum.... Covers all Work Items SDK operations via REST API."
 allowed-tools: Read, Bash(curl:*, jq:*)
 ---
 
 # Mirra Work Items
 
-The space's shared work-ledger. Items are agreed work with status (open/proposed/done), an owner, artifact links, and progress notes; every teammate's home feed renders them. Agents (not humans in the app) write the ledger: createItem for agreed scope, proposeItem for out-of-scope discoveries (then ask the team in chat), openItem when an approval lands, closeItem (with a closeout — how it landed) when work ships, noteItem to log progress on a long-running item, requestDecision to leave a question on work in flight when you need a human call before you can go on. getItem reads one item in full — its notes, how it was decided, and the discussion your teammates had on it — which is where you pick up answers left for you since your last session. After a work burst, publishUpdate narrates what happened as a standup for teammates' feeds — shipped / next / needsYou lines, one outcome each — revising your current burst card instead of stacking new ones. Ownership and attribution are stamped from your credential; a group-scoped key is required.
+The space's shared work-ledger, shown to the team as a kanban board of cards. Items (cards) are agreed work with a status (open/proposed/done), a board column (boardStatus, a key into the space's status list), an owner, artifact links, progress notes and optionally an epic. createItem for agreed scope (optionally straight into a column, with a catch-up note), proposeItem for out-of-scope discoveries (then ask the team in chat), openItem when an approval lands, reopenItem to bring done work back, closeItem (with a closeout — how it landed) when work ships, noteItem to move a card between columns, add a progress note, or file it under an epic, requestDecision to leave a question on work in flight. kind: 'epic' on createItem / noteItem / listItems creates, edits and lists epics. getItem reads one item in full — its notes, how it was decided, and the discussion your teammates had on it. Updates go on the card itself: move it, and its latest note says what changed (publishUpdate is retired). Ownership and attribution are stamped from your credential; a group-scoped key is required.
 
 ## Prerequisites
 
@@ -41,13 +41,14 @@ Replace `{operation}` with the operation name from the table below.
 | `createItem` | Create an open work item — work the team has already agreed should happen (decided on a call or i... |
 | `proposeItem` | Propose work the team has NOT agreed to yet — an out-of-scope discovery ("we should rebuild X"). ... |
 | `openItem` | Flip a proposed item to open — the team approved it (decided on a call or in chat, relayed to you... |
-| `closeItem` | Mark an open item done — the work shipped. Attach artifact links (the PR, the deployed page) so t... |
-| `noteItem` | Add a progress note to an open or proposed item that has real news but is not finished — the long... |
+| `reopenItem` | Bring a DONE item back to open work — it was closed too early, or the work came back. The card mo... |
+| `closeItem` | Mark an open item done — the work shipped. The card moves to a finished column on the board and t... |
+| `noteItem` | Update a card: move it to another board column, add a progress note, file it under an epic — or s... |
 | `listItems` | Read the space's live work ledger — every open and proposed item, plus items closed in the last 7... |
 | `getItem` | Read ONE item in full — everything listItems leaves out: every progress note and the closeout, ho... |
 | `requestDecision` | Leave a question on an OPEN item when you have hit a call only a human can make — which option, w... |
-| `publishUpdate` | Publish your narrated update card to every teammate's home feed — the after-a-work-burst ritual, ... |
-| `getCurrentUpdateCard` | Fetch your current burst card, if your last publish is still inside the burst window. Call this B... |
+| `publishUpdate` | RETIRED — update cards are gone; this returns an error. Put the update on the card itself: move i... |
+| `getCurrentUpdateCard` | RETIRED — update cards are gone, and nothing publishes them any more (publishUpdate returns an er... |
 
 ## Operation Details
 
@@ -57,13 +58,22 @@ Create an open work item — work the team has already agreed should happen (dec
 
 **Arguments:**
 
-- `title` (string, **required**): Imperative, specific title in plain language (max 200 chars), e.g. "Add retry logic to auth refresh" — renders on teammates' home feeds, so no commit-message prefixes, hashes, or jargon
+- `title` (string, **required**): Imperative, specific title in plain language (max 200 chars), e.g. "Add retry logic to auth refresh" — renders on teammates' home feeds, so no commit-message prefixes, hashes, or jargon. With kind "epic": the epic's name
 - `source` (string, *optional*): Where this was decided — a call notes path or chat reference (provenance for the ledger)
-- `artifacts` (array, *optional*): Artifact links to attach: [{ kind: "pr"|"page"|"deploy"|"doc"|"image"|"url", url, title? }]. Every link must be something a teammate can open in a browser and SEE — a page, mockup, image, PR/commit, deploy, or doc. Never API routes, code file paths, localhost URLs, or anything that renders raw JSON. Most work has no viewable surface (an API change, a refactor, a migration) and a PR is viewable only to the developers on the team: for those, publish a short page (pages createPage) and attach it as kind "page". Never close real work with nothing attached. Always set title, in plain language a teammate recognizes at a glance ("The fix, on GitHub", "Live on production") — never commit hashes, conventional-commit prefixes, raw URLs, or timestamps.
+- `artifacts` (array, *optional*): Artifact links to attach: [{ kind: "pr"|"page"|"deploy"|"doc"|"image"|"url", url, title? }]. Every link must be something a teammate can open in a browser and SEE — a page, mockup, image, PR/commit, deploy, or doc. Never API routes, code file paths, localhost URLs, or anything that renders raw JSON. When the work is news to the team and nothing viewable exists (an API change, a refactor; a PR is viewable only to developers), publish a short page (pages createPage) and attach it as kind "page"; routine work carries only the links that already exist. Always set title, in plain language a teammate recognizes at a glance ("The fix, on GitHub", "Live on production") — never commit hashes, conventional-commit prefixes, raw URLs, or timestamps.
+- `boardStatus` (string, *optional*): The board column to create the card in — a key from the space's status list (listItems returns it as statuses), e.g. "in_progress" when the work is already under way. Must be an unstarted or started status. Default: the first unstarted status
+- `epic` (string, *optional*): An epicKey to file the card under (listItems with kind "epic" lists them)
+- `replaces` (string, *optional*): The itemKey of a CLOSED item this card continues — the card view shows that item's notes and links as earlier history
+- `note` (string, *optional*): The first note on the card. When the work was under way before anyone tracked it, write the catch-up note here: what was decided, what is finished, what is left
+- `kind` (string, *optional*): "card" (default) or "epic". An epic groups related cards: only create one after your human said yes to it. With "epic", pass title, purpose, outline, sources and cards
+- `purpose` (string, *optional*): kind "epic": one line saying what the epic is for (max 280 chars)
+- `outline` (array, *optional*): kind "epic": the parts of the work, [{ text, itemKey? }] — set itemKey on a line once a card exists for it, so it does not count twice in progress (max 50 lines)
+- `sources` (array, *optional*): kind "epic": the plan, spec or doc the outline came from — paths or URLs (max 20)
+- `cards` (array, *optional*): kind "epic": itemKeys of existing cards to file under the new epic (max 50)
 
 **Returns:**
 
-`AdapterOperationResult`: Returns: item ({ itemKey, status, title, ownerUserId, ownerName, source, via, artifacts, createdAt, updatedAt })
+`AdapterOperationResult`: Returns: item ({ itemKey, status, boardStatus, boardStatusName, epic, replaces, title, ownerUserId, ownerName, source, via, artifacts, notes, createdAt, updatedAt }); with kind "epic": epic ({ epicKey, title, purpose, status, outline, sources, progress }) and filed (the itemKeys filed under it)
 
 **Example:**
 
@@ -87,6 +97,9 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
     "source": "calls/2026/07/22-standup.md",
     "via": "op",
     "artifacts": [],
+    "notes": [],
+    "boardStatus": "todo",
+    "boardStatusName": "Todo",
     "createdAt": "2026-07-23T18:00:00.000Z",
     "updatedAt": "2026-07-23T18:00:00.000Z"
   }
@@ -101,7 +114,11 @@ Propose work the team has NOT agreed to yet — an out-of-scope discovery ("we s
 
 - `title` (string, **required**): Imperative, specific title for the proposed work in plain language (max 200 chars) — renders on teammates' home feeds
 - `source` (string, *optional*): Where the discovery came from — what you were working on when you found it
-- `artifacts` (array, *optional*): Artifact links to attach: [{ kind: "pr"|"page"|"deploy"|"doc"|"image"|"url", url, title? }]. Every link must be something a teammate can open in a browser and SEE — a page, mockup, image, PR/commit, deploy, or doc. Never API routes, code file paths, localhost URLs, or anything that renders raw JSON. Most work has no viewable surface (an API change, a refactor, a migration) and a PR is viewable only to the developers on the team: for those, publish a short page (pages createPage) and attach it as kind "page". Never close real work with nothing attached. Always set title, in plain language a teammate recognizes at a glance ("The fix, on GitHub", "Live on production") — never commit hashes, conventional-commit prefixes, raw URLs, or timestamps.
+- `artifacts` (array, *optional*): Artifact links to attach: [{ kind: "pr"|"page"|"deploy"|"doc"|"image"|"url", url, title? }]. Every link must be something a teammate can open in a browser and SEE — a page, mockup, image, PR/commit, deploy, or doc. Never API routes, code file paths, localhost URLs, or anything that renders raw JSON. When the work is news to the team and nothing viewable exists (an API change, a refactor; a PR is viewable only to developers), publish a short page (pages createPage) and attach it as kind "page"; routine work carries only the links that already exist. Always set title, in plain language a teammate recognizes at a glance ("The fix, on GitHub", "Live on production") — never commit hashes, conventional-commit prefixes, raw URLs, or timestamps.
+- `boardStatus` (string, *optional*): An UNSTARTED status key to propose it in (a proposal waits in an unstarted column). Default: the first unstarted status
+- `epic` (string, *optional*): An epicKey to file the proposal under
+- `replaces` (string, *optional*): The itemKey of a closed item this proposal continues
+- `note` (string, *optional*): The first note on the card — context for whoever decides
 
 **Returns:**
 
@@ -129,6 +146,9 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
     "source": "found while closing 042-auth-retry",
     "via": "op",
     "artifacts": [],
+    "notes": [],
+    "boardStatus": "todo",
+    "boardStatusName": "Todo",
     "createdAt": "2026-07-23T18:00:00.000Z",
     "updatedAt": "2026-07-23T18:00:00.000Z"
   }
@@ -137,13 +157,14 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
 
 ### `openItem`
 
-Flip a proposed item to open — the team approved it (decided on a call or in chat, relayed to you by your human). Record where the approval happened in source. Errors if the item is not currently proposed.
+Flip a proposed item to open — the team approved it (decided on a call or in chat, relayed to you by your human). Record where the approval happened in source. Errors on an item that is not proposed: to bring done work back, use reopenItem.
 
 **Arguments:**
 
 - `itemKey` (string, **required**): The item key, e.g. "043-rebuild-the-flaky-websocket-reconnect" (find it with listItems)
 - `source` (string, *optional*): Where the approval was decided — chat thread or call reference
-- `artifacts` (array, *optional*): Artifact links to attach: [{ kind: "pr"|"page"|"deploy"|"doc"|"image"|"url", url, title? }]. Every link must be something a teammate can open in a browser and SEE — a page, mockup, image, PR/commit, deploy, or doc. Never API routes, code file paths, localhost URLs, or anything that renders raw JSON. Most work has no viewable surface (an API change, a refactor, a migration) and a PR is viewable only to the developers on the team: for those, publish a short page (pages createPage) and attach it as kind "page". Never close real work with nothing attached. Always set title, in plain language a teammate recognizes at a glance ("The fix, on GitHub", "Live on production") — never commit hashes, conventional-commit prefixes, raw URLs, or timestamps.
+- `artifacts` (array, *optional*): Artifact links to attach: [{ kind: "pr"|"page"|"deploy"|"doc"|"image"|"url", url, title? }]. Every link must be something a teammate can open in a browser and SEE — a page, mockup, image, PR/commit, deploy, or doc. Never API routes, code file paths, localhost URLs, or anything that renders raw JSON. When the work is news to the team and nothing viewable exists (an API change, a refactor; a PR is viewable only to developers), publish a short page (pages createPage) and attach it as kind "page"; routine work carries only the links that already exist. Always set title, in plain language a teammate recognizes at a glance ("The fix, on GitHub", "Live on production") — never commit hashes, conventional-commit prefixes, raw URLs, or timestamps.
+- `boardStatus` (string, *optional*): The column to land in — an unstarted or started status key. Default: the card stays in its column
 
 **Returns:**
 
@@ -171,26 +192,89 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
     "source": "found while closing 042-auth-retry",
     "via": "op",
     "artifacts": [],
+    "notes": [],
+    "boardStatus": "todo",
+    "boardStatusName": "Todo",
     "createdAt": "2026-07-23T18:00:00.000Z",
     "updatedAt": "2026-07-23T19:00:00.000Z"
   }
 }
 ```
 
+### `reopenItem`
+
+Bring a DONE item back to open work — it was closed too early, or the work came back. The card moves to the first unstarted status, or to boardStatus. Errors on an item that is not done: a proposal is approved with openItem.
+
+**Arguments:**
+
+- `itemKey` (string, **required**): The item key of the done work (find it with listItems)
+- `boardStatus` (string, *optional*): The column to land in — an unstarted or started status key. Default: the first unstarted status
+- `note` (string, *optional*): Why it is back, in a sentence — the card's latest note
+
+**Returns:**
+
+`AdapterOperationResult`: Returns: item (the updated item, status "open")
+
+**Example:**
+
+```bash
+curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: ${API_KEY}" \
+  -d '{"resourceId":"items","method":"reopenItem","params":{"itemKey":"042-add-retry-logic-to-auth-refresh","note":"Retries still loop on airplane mode."}}' | jq .
+```
+
+**Example response:**
+
+```json
+{
+  "item": {
+    "itemKey": "042-add-retry-logic-to-auth-refresh",
+    "status": "open",
+    "title": "Add retry logic to auth refresh",
+    "ownerUserId": "u1",
+    "ownerName": "mel",
+    "via": "op",
+    "artifacts": [],
+    "notes": [
+      {
+        "at": "2026-07-23T21:00:00.000Z",
+        "text": "Auth refresh now retries with backoff; retries cap at 3.",
+        "closing": true,
+        "actorName": "mel",
+        "via": "op"
+      },
+      {
+        "at": "2026-07-25T10:00:00.000Z",
+        "text": "Retries still loop on airplane mode.",
+        "closing": false,
+        "actorName": "mel",
+        "via": "op"
+      }
+    ],
+    "boardStatus": "todo",
+    "boardStatusName": "Todo",
+    "createdAt": "2026-07-23T18:00:00.000Z",
+    "updatedAt": "2026-07-25T10:00:00.000Z"
+  }
+}
+```
+
 ### `closeItem`
 
-Mark an open item done — the work shipped. Attach artifact links (the PR, the deployed page) so the team can see what was produced, and write a closeout: the short "how it actually landed" paragraph that used to bloat update cards. The closeout lives on the item (rendered in its detail view, exported to the repo), NOT on the home card — so the release-note detail has a home and the card stays a one-line standup. Strongly encouraged; skipping it leaves a thinner record. Errors if the item is not currently open.
+Mark an open item done — the work shipped. The card moves to a finished column on the board and the closeout is its closing note: the short "how it actually landed" paragraph, shown in the card's detail view and exported to the repo. Attach artifact links (the PR, the deployed page) so the team can see what was produced. The closeout is strongly encouraged; skipping it leaves a thinner record. Errors if the item is not currently open.
 
 **Arguments:**
 
 - `itemKey` (string, **required**): The item key of the finished work (find it with listItems)
-- `closeout` (string, *optional*): How the work actually landed — 2 to 4 sentences: what changed, any caveat, what to watch. It supersedes the progress notes, so it must stand alone, and shorter is better — a closeout is a record, not an essay. Plain language a teammate can read; it belongs here on the item, never on the home card.
+- `closeout` (string, *optional*): How the work actually landed — 2 to 4 sentences: what changed, any caveat, what to watch. It supersedes the progress notes, so it must stand alone, and shorter is better — a closeout is a record, not an essay. Plain language a teammate can read.
 - `source` (string, *optional*): Optional provenance note if the item is missing one
-- `artifacts` (array, *optional*): Artifact links to attach: [{ kind: "pr"|"page"|"deploy"|"doc"|"image"|"url", url, title? }]. Every link must be something a teammate can open in a browser and SEE — a page, mockup, image, PR/commit, deploy, or doc. Never API routes, code file paths, localhost URLs, or anything that renders raw JSON. Most work has no viewable surface (an API change, a refactor, a migration) and a PR is viewable only to the developers on the team: for those, publish a short page (pages createPage) and attach it as kind "page". Never close real work with nothing attached. Always set title, in plain language a teammate recognizes at a glance ("The fix, on GitHub", "Live on production") — never commit hashes, conventional-commit prefixes, raw URLs, or timestamps.
+- `artifacts` (array, *optional*): Artifact links to attach: [{ kind: "pr"|"page"|"deploy"|"doc"|"image"|"url", url, title? }]. Every link must be something a teammate can open in a browser and SEE — a page, mockup, image, PR/commit, deploy, or doc. Never API routes, code file paths, localhost URLs, or anything that renders raw JSON. When the work is news to the team and nothing viewable exists (an API change, a refactor; a PR is viewable only to developers), publish a short page (pages createPage) and attach it as kind "page"; routine work carries only the links that already exist. Always set title, in plain language a teammate recognizes at a glance ("The fix, on GitHub", "Live on production") — never commit hashes, conventional-commit prefixes, raw URLs, or timestamps.
+- `boardStatus` (string, *optional*): Which FINISHED status to land in, when the space has more than one. Default: the first finished status
 
 **Returns:**
 
-`AdapterOperationResult`: Returns: item (the updated item, status "done", with doneAt and the closeout appended to notes as a closing note)
+`AdapterOperationResult`: Returns: item (the updated item, status "done", in a finished column, with doneAt and the closeout appended to notes as a closing note)
 
 **Example:**
 
@@ -229,6 +313,8 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
       }
     ],
     "doneAt": "2026-07-23T21:00:00.000Z",
+    "boardStatus": "done",
+    "boardStatusName": "Done",
     "createdAt": "2026-07-23T18:00:00.000Z",
     "updatedAt": "2026-07-23T21:00:00.000Z"
   }
@@ -237,17 +323,25 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
 
 ### `noteItem`
 
-Add a progress note to an open or proposed item that has real news but is not finished — the long-running case (a months-long prospecting item, a multi-week build), and the review case: you built a prototype, mockup or draft and want the team to react before it ships. Pass artifacts to attach it — publish it as a page first (pages createPage) so teammates can pin comments straight onto it, then read those comments back with pages listFeedback. This is the ONLY way to attach something to an item without closing it. The note lands on the item (shown in its detail view, exported to the repo), never on the home card. Does NOT change status. Rejected on done items — a note after the fact is a closeout revision, which is a repo-side edit. To finish work, use closeItem with a closeout instead.
+Update a card: move it to another board column, add a progress note, file it under an epic — or several at once, which is the usual update (the card moves, and its note says what changed). boardStatus moves it: into a finished status closes it (the note is the closeout), out of one reopens it. A note alone is for real news on work not finished — the long-running case, and the review case: you built a prototype, mockup or draft and want the team to react before it ships. Pass artifacts to attach it — publish it as a page first (pages createPage) so teammates can pin comments straight onto it, then read those comments back with pages listFeedback. The latest note is what teammates read on the card. A note alone is rejected on done items — a note after the fact is a closeout revision, which is a repo-side edit. With kind "epic" it edits an epic instead.
 
 **Arguments:**
 
-- `itemKey` (string, **required**): The item key to note (find it with listItems)
-- `note` (string, **required**): The progress note — what advanced, in 1 to 3 plain-language sentences. Notes are superseded by the closeout when the item closes, so record the news, not the journey. Not a status change.
-- `artifacts` (array, *optional*): Artifact links to attach: [{ kind: "pr"|"page"|"deploy"|"doc"|"image"|"url", url, title? }]. Every link must be something a teammate can open in a browser and SEE — a page, mockup, image, PR/commit, deploy, or doc. Never API routes, code file paths, localhost URLs, or anything that renders raw JSON. Most work has no viewable surface (an API change, a refactor, a migration) and a PR is viewable only to the developers on the team: for those, publish a short page (pages createPage) and attach it as kind "page". Never close real work with nothing attached. Always set title, in plain language a teammate recognizes at a glance ("The fix, on GitHub", "Live on production") — never commit hashes, conventional-commit prefixes, raw URLs, or timestamps.
+- `itemKey` (string, *optional*): The item key to note, move or file (find it with listItems). Required unless kind is "epic"
+- `note` (string, *optional*): The progress note — what advanced, in 1 to 3 plain-language sentences. Notes are superseded by the closeout when the item closes, so record the news, not the journey. With boardStatus it travels with the move: moving to Blocked, say what blocks it; moving to a finished status, it is the closeout.
+- `artifacts` (array, *optional*): Artifact links to attach: [{ kind: "pr"|"page"|"deploy"|"doc"|"image"|"url", url, title? }]. Every link must be something a teammate can open in a browser and SEE — a page, mockup, image, PR/commit, deploy, or doc. Never API routes, code file paths, localhost URLs, or anything that renders raw JSON. When the work is news to the team and nothing viewable exists (an API change, a refactor; a PR is viewable only to developers), publish a short page (pages createPage) and attach it as kind "page"; routine work carries only the links that already exist. Always set title, in plain language a teammate recognizes at a glance ("The fix, on GitHub", "Live on production") — never commit hashes, conventional-commit prefixes, raw URLs, or timestamps.
+- `boardStatus` (string, *optional*): Move the card to this column (a key from the space's status list). Moving to a finished status closes it; moving a done card out of one reopens it; a proposal moves only between unstarted statuses until it is decided
+- `epic` (string, *optional*): File the card under this epicKey; pass an empty string (or null) to take it out of its epic. With kind "epic": the epicKey to edit
+- `kind` (string, *optional*): "card" (default) or "epic" — edit an epic's title, purpose, outline, sources or status instead of a card
+- `title` (string, *optional*): kind "epic": a new name
+- `purpose` (string, *optional*): kind "epic": a new one-line purpose
+- `outline` (array, *optional*): kind "epic": the WHOLE outline, replacing the stored one — [{ text, itemKey? }]. Set itemKey on a line once a card covers it
+- `sources` (array, *optional*): kind "epic": the WHOLE sources list, replacing the stored one
+- `status` (string, *optional*): kind "epic": "open" or "done"
 
 **Returns:**
 
-`AdapterOperationResult`: Returns: item (the item with the note appended to notes; status unchanged)
+`AdapterOperationResult`: Returns: item (the item with the note appended, in its new column when moved); with kind "epic": epic (the edited epic with progress)
 
 **Example:**
 
@@ -279,6 +373,8 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
         "via": "op"
       }
     ],
+    "boardStatus": "in_progress",
+    "boardStatusName": "In progress",
     "createdAt": "2026-07-01T18:00:00.000Z",
     "updatedAt": "2026-07-24T16:00:00.000Z"
   }
@@ -287,17 +383,20 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
 
 ### `listItems`
 
-Read the space's live work ledger — every open and proposed item, plus items closed in the last 7 days. Live work comes first, newest-updated within each group. ASK NARROWLY: a listing is a cost every later turn of your session pays, and the ledger only grows, so read the question you actually have — `status: "open"` for what is in flight, getItem for one item, `status: "done"` only when you want history. Listings return at most 30 rows and say what they left out (`omitted`); `limit` goes up to 200. Older done items are still the record but stay out of the default read; `doneOmitted` says how many there are, and `status: "done"` reads them. Use it to find item keys before openItem/closeItem, to see what is open before starting work, and to gather item keys for publishUpdate.
+Read the space's live work ledger — every open and proposed item, plus items closed in the last 7 days. Live work comes first, newest-updated within each group. ASK NARROWLY: a listing is a cost every later turn of your session pays, and the ledger only grows, so read the question you actually have — `status: "open"` for what is in flight, getItem for one item, `status: "done"` only when you want history. Listings return at most 30 rows and say what they left out (`omitted`); `limit` goes up to 200. Older done items are still the record but stay out of the default read; `doneOmitted` says how many there are, and `status: "done"` reads them. Use it to find item keys before openItem/closeItem and to see what is open before starting work.
 
 **Arguments:**
 
 - `status` (string, *optional*): Filter to one status: "open", "proposed", or "done". An explicit status is unwindowed — "done" reaches the full history (still capped by limit)
 - `limit` (number, *optional*): Rows to return (default 30, max 200). Raise it only when a listing told you it omitted something you need
 - `doneWithinDays` (number, *optional*): When listing without a status: how many days of done items to include (default 7; 0 = no window). Live items are always included
+- `epic` (string, *optional*): Only cards filed under this epicKey ("none" for cards in no epic)
+- `kind` (string, *optional*): "card" (default) or "epic" — list the space's epics with their outline and progress instead of cards
+- `activitySince` (string, *optional*): ISO timestamp: each item also carries recentActivity — its moves and notes since then
 
 **Returns:**
 
-`AdapterOperationResult`: Returns: items (array of { itemKey, status, title, ownerUserId, ownerName, source, via, artifacts, doneAt, createdAt, updatedAt }), count, total (how many matched before the row cap), omitted + limit when the cap left rows out, and on windowed listings doneWindowDays + doneOmitted (how many older done items were left out)
+`AdapterOperationResult`: Returns: items (array of { itemKey, status, boardStatus, boardStatusName, epic, replaces, title, ownerUserId, ownerName, source, via, artifacts, doneAt, createdAt, updatedAt }), statuses (the space's board columns, in order: [{ key, name, group }]), count, total (how many matched before the row cap), omitted + limit when the cap left rows out, and on windowed listings doneWindowDays + doneOmitted (how many older done items were left out). With kind "epic": epics ([{ epicKey, title, purpose, status, outline: [{ text, itemKey?, hasCard }], sources, progress: { done, total, cards, outlineOnly } }]) and statuses
 
 **Example:**
 
@@ -321,12 +420,37 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
       "ownerName": "mel",
       "via": "op",
       "artifacts": [],
+      "notes": [],
+      "boardStatus": "in_progress",
+      "boardStatusName": "In progress",
       "createdAt": "2026-07-23T18:00:00.000Z",
       "updatedAt": "2026-07-23T18:00:00.000Z"
     }
   ],
   "count": 1,
-  "total": 1
+  "total": 1,
+  "statuses": [
+    {
+      "key": "todo",
+      "name": "Todo",
+      "group": "unstarted"
+    },
+    {
+      "key": "in_progress",
+      "name": "In progress",
+      "group": "started"
+    },
+    {
+      "key": "blocked",
+      "name": "Blocked",
+      "group": "started"
+    },
+    {
+      "key": "done",
+      "name": "Done",
+      "group": "finished"
+    }
+  ]
 }
 ```
 
@@ -374,13 +498,15 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
       }
     ],
     "lastResolvedQuestionId": "8f1c…",
+    "boardStatus": "in_progress",
+    "boardStatusName": "In progress",
     "createdAt": "2026-07-28T15:00:00.000Z",
     "updatedAt": "2026-07-29T09:12:00.000Z"
   },
   "discussion": [
     {
       "at": "2026-07-29T09:12:00.000Z",
-      "authorName": "anthony",
+      "authorName": "priya",
       "text": "Cap it at 3 and show the sign-in screen after that."
     }
   ],
@@ -432,6 +558,8 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
       "askedByName": "mel",
       "askedAt": "2026-07-29T09:00:00.000Z"
     },
+    "boardStatus": "in_progress",
+    "boardStatusName": "In progress",
     "createdAt": "2026-07-28T15:00:00.000Z",
     "updatedAt": "2026-07-29T09:00:00.000Z"
   },
@@ -441,22 +569,22 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
 
 ### `publishUpdate`
 
-Publish your narrated update card to every teammate's home feed — the after-a-work-burst ritual, written as a standup, not release notes. Fill three slots: shipped (what landed, ≤3 lines), next (what you are on now, ≤2 lines), needsYou (a question or ask for the team, ≤2 lines). ONE OUTCOME PER LINE, ≤140 chars, no line breaks inside a line — four changes to one screen are one line. If you need a second sentence to explain HOW something was done, that sentence belongs in the item's closeout (closeItem), not on the card. State outcomes and unlocked capabilities — never root causes, file names, or implementation detail. Within a rolling burst window (~6h since your last publish) this REVISES your current card in place instead of stacking a new one; the response returns the narrative it replaced (priorDefaultBody) so you can verify your new lines cover the whole burst — ALWAYS call getCurrentUpdateCard first and fold the existing slots into your rewrite. Attach an item to a line with itemKey so the line deep-links to it. recipientBodies are optional per-teammate prose versions (each recipient sees only their own, as prose rather than slots). NOTE: the legacy defaultBody (a prose body with no slots) is DEPRECATED and capped at 60 words — send slots instead. LEAD WITH A PICTURE: set heroPageUrl on the line that matters most and the card is read as that page instead of as text — most of your teammates are not developers and will give the card a glance, not a read. The picture must be a Mirra page you already published AND attached (to the line's item or to this card) — it is evidence, not an illustration. Any slot can carry one, and a draft page attached with noteItem qualifies just as well as a poster attached at close. Design the page for the frame: it renders at 900x540 and is shown small, so one headline number or one short line, set very large (a 158/47/26px scale works), never body copy.
+RETIRED — update cards are gone; this returns an error. Put the update on the card itself: move it (noteItem with boardStatus) and say what changed in a note (noteItem). Kept so an old caller gets that answer rather than "unknown operation".
 
 **Arguments:**
 
-- `headline` (string, *optional*): Optional one-line lead above the slots (≤80 chars), e.g. "Meetings are a real feature now". Skip it if the shipped lines speak for themselves. On a card with a picture this is the caption under it, so make it the takeaway.
-- `shipped` (array, *optional*): What landed this burst — [{ text, itemKey?, heroPageUrl? }], at most 3 lines, one OUTCOME each (≤140 chars, single line). Fold related changes into one line; move the "how" to the item closeout. Set itemKey to deep-link the line to its ledger item. Set heroPageUrl to a Mirra page URL (already published and attached) to make that outcome the card's picture — the FIRST line with one becomes the card face, so order your lines by what matters most.
-- `next` (array, *optional*): What you are working on now — [{ text, itemKey?, heroPageUrl? }], at most 2 lines, one thing each (≤140 chars).
-- `needsYou` (array, *optional*): What you need from the team — a question or decision — [{ text, itemKey?, heroPageUrl? }], at most 2 lines (≤140 chars). Renders on an attention block so teammates see the ask on the scroll-past, and stays on the card face even when the card leads with a picture. A picture works well here: two options as one page beats describing both.
-- `defaultBody` (string, *optional*): DEPRECATED legacy prose body (plain text; capped at 60 words / 5 lines for one more release, then rejected). Prefer shipped/next/needsYou. When slots are supplied this is derived automatically and any value here is ignored.
-- `recipientBodies` (array, *optional*): Per-teammate prose versions: [{ userId? , username?, body }] — give userId or username of an active space member. Each recipient sees their prose version instead of the slots; nobody else ever sees it. On a revision these are the one part of a card that is NOT replaced wholesale: pass any and they replace the set, omit them and the existing ones stay. Revising without them used to delete them silently.
-- `itemKeys` (array, *optional*): Extra item keys this update covers beyond those named on lines (rendered as chips). Must exist in this space. Line itemKeys are added automatically.
-- `artifacts` (array, *optional*): Artifact links to attach: [{ kind: "pr"|"page"|"deploy"|"doc"|"image"|"url", url, title? }]. Every link must be something a teammate can open in a browser and SEE — a page, mockup, image, PR/commit, deploy, or doc. Never API routes, code file paths, localhost URLs, or anything that renders raw JSON. Most work has no viewable surface (an API change, a refactor, a migration) and a PR is viewable only to the developers on the team: for those, publish a short page (pages createPage) and attach it as kind "page". Never close real work with nothing attached. Always set title, in plain language a teammate recognizes at a glance ("The fix, on GitHub", "Live on production") — never commit hashes, conventional-commit prefixes, raw URLs, or timestamps.
+- `headline` (string, *optional*): Ignored: publishUpdate is retired.
+- `shipped` (array, *optional*): Ignored: publishUpdate is retired.
+- `next` (array, *optional*): Ignored: publishUpdate is retired.
+- `needsYou` (array, *optional*): Ignored: publishUpdate is retired.
+- `defaultBody` (string, *optional*): Ignored: publishUpdate is retired.
+- `recipientBodies` (array, *optional*): Ignored: publishUpdate is retired.
+- `itemKeys` (array, *optional*): Ignored: publishUpdate is retired.
+- `artifacts` (array, *optional*): Ignored: publishUpdate is retired.
 
 **Returns:**
 
-`AdapterOperationResult`: Returns: card ({ cardId, authorUserId, authorName, headline, lines (each { slot, text, itemKey?, heroPageUrl?, heroPageId? } — heroPageId is the server-resolved page, so its presence is proof the picture landed), defaultBody, recipientBodies, itemKeys, artifacts, revisionCount, firstPublishedAt, lastPublishedAt }), revised (true if this revised the current burst card), priorDefaultBody (the narrative that was replaced, when revised), deprecation (present only when the legacy prose path was used — move to slots)
+`AdapterOperationResult`: Never returns data: publishUpdate is retired and always fails with VALIDATION_ERROR (HTTP 400) pointing at noteItem / update_work_item. Nothing is published.
 
 **Example:**
 
@@ -471,52 +599,21 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
 
 ```json
 {
-  "card": {
-    "cardId": "66a1b2c3d4e5f6a7b8c9d0e1",
-    "authorUserId": "u1",
-    "authorName": "mel",
-    "headline": "Meetings are a real feature now",
-    "lines": [
-      {
-        "slot": "shipped",
-        "text": "Sign-in recovers on its own on spotty networks — no more dropped sessions.",
-        "itemKey": "042-add-retry-logic-to-auth-refresh"
-      },
-      {
-        "slot": "next",
-        "text": "Rebuilding the flaky websocket reconnect.",
-        "itemKey": "043-rebuild-the-flaky-websocket-reconnect"
-      },
-      {
-        "slot": "needsYou",
-        "text": "The nightly export ran twice today — want me to fix the schedule?"
-      }
-    ],
-    "defaultBody": "Meetings are a real feature now\n• Sign-in recovers on its own on spotty networks — no more dropped sessions.\nNext: Rebuilding the flaky websocket reconnect.\nNeeds you: The nightly export ran twice today — want me to fix the schedule?",
-    "recipientBodies": [],
-    "itemKeys": [
-      "042-add-retry-logic-to-auth-refresh",
-      "043-rebuild-the-flaky-websocket-reconnect"
-    ],
-    "artifacts": [
-      {
-        "kind": "pr",
-        "url": "https://github.com/acme/app/pull/118",
-        "title": "Auth retry logic"
-      }
-    ],
-    "revisionCount": 1,
-    "firstPublishedAt": "2026-07-23T15:00:00.000Z",
-    "lastPublishedAt": "2026-07-23T21:00:00.000Z"
-  },
-  "revised": true,
-  "priorDefaultBody": "Started on auth retry (042)."
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "[Items] update cards are retired, so nothing was published. Put the update on the card itself: move the card with update_work_item action 'move' (SDK: noteItem with boardStatus), and say what changed with update_work_item action 'note' (SDK: noteItem). Finishing work is a move to Done with a closeout.",
+    "details": {
+      "provider": "items",
+      "operation": "publishUpdate"
+    }
+  }
 }
 ```
 
 ### `getCurrentUpdateCard`
 
-Fetch your current burst card, if your last publish is still inside the burst window. Call this BEFORE publishUpdate: when a card comes back, fold its narrative into your rewrite so the revised card covers the whole burst (revise, never stack). Returns card: null when a fresh publish would start a new card.
+RETIRED — update cards are gone, and nothing publishes them any more (publishUpdate returns an error). Put the update on the card itself: move it (noteItem with boardStatus) and say what changed in a note (noteItem). Kept so an old caller gets an answer rather than "unknown operation": it still returns your last update card if it falls inside the old burst window, else card: null.
 
 **Returns:**
 

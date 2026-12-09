@@ -57,8 +57,8 @@ Link a GitHub repository to this group (group admin only). The repo becomes the 
 
 **Arguments:**
 
-- `owner` (string, **required**): Repository owner (org or user), e.g. "Oz-Networks"
-- `repo` (string, **required**): Repository name, e.g. "fxn-monorepo"
+- `owner` (string, **required**): Repository owner (org or user), e.g. "acme"
+- `repo` (string, **required**): Repository name, e.g. "app"
 - `basePath` (string, *optional*): Directory all Mirra writes are confined to (default ".mirra"). No leading slash, no "..".
 - `promptFiles` (array, *optional*): Repo paths injected into the group's system prompt (default ["{basePath}/CONTEXT.md"], max 5)
 
@@ -72,7 +72,7 @@ Link a GitHub repository to this group (group admin only). The repo becomes the 
 curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
   -H "Content-Type: application/json" \
   -H "x-api-key: ${API_KEY}" \
-  -d '{"resourceId":"github","method":"linkRepo","params":{"owner":"Oz-Networks","repo":"fxn-monorepo"}}' | jq .
+  -d '{"resourceId":"github","method":"linkRepo","params":{"owner":"acme","repo":"app"}}' | jq .
 ```
 
 **Example response:**
@@ -80,15 +80,15 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
 ```json
 {
   "linked": true,
-  "owner": "Oz-Networks",
-  "repo": "fxn-monorepo",
+  "owner": "acme",
+  "repo": "app",
   "installationId": 12345678,
   "defaultBranch": "main",
   "basePath": ".mirra",
   "promptFiles": [
     ".mirra/CONTEXT.md"
   ],
-  "scaffoldCommitUrl": "https://github.com/Oz-Networks/fxn-monorepo/commit/abc123",
+  "scaffoldCommitUrl": "https://github.com/acme/app/commit/abc123",
   "warnings": []
 }
 ```
@@ -115,8 +115,8 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
 ```json
 {
   "unlinked": true,
-  "owner": "Oz-Networks",
-  "repo": "fxn-monorepo"
+  "owner": "acme",
+  "repo": "app"
 }
 ```
 
@@ -145,8 +145,8 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
 {
   "linked": true,
   "status": "active",
-  "owner": "Oz-Networks",
-  "repo": "fxn-monorepo",
+  "owner": "acme",
+  "repo": "app",
   "installationId": 12345678,
   "defaultBranch": "main",
   "basePath": ".mirra",
@@ -306,8 +306,8 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
 {
   "path": ".mirra/decisions/2026-07-20-auth-provider.md",
   "commitSha": "a1b2c3d4e5f6",
-  "commitUrl": "https://github.com/Oz-Networks/fxn-monorepo/commit/a1b2c3d4e5f6",
-  "fileUrl": "https://github.com/Oz-Networks/fxn-monorepo/blob/main/.mirra/decisions/2026-07-20-auth-provider.md",
+  "commitUrl": "https://github.com/acme/app/commit/a1b2c3d4e5f6",
+  "fileUrl": "https://github.com/acme/app/blob/main/.mirra/decisions/2026-07-20-auth-provider.md",
   "created": true
 }
 ```
@@ -340,7 +340,7 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
 ```json
 {
   "commitSha": "f6e5d4c3b2a1",
-  "commitUrl": "https://github.com/Oz-Networks/fxn-monorepo/commit/f6e5d4c3b2a1",
+  "commitUrl": "https://github.com/acme/app/commit/f6e5d4c3b2a1",
   "committedPaths": [
     ".mirra/calls/2026/07/18-1400-planning.md",
     ".mirra/calls/2026/07/19-0930-standup.md"
@@ -379,7 +379,7 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
   "path": ".mirra/decisions/2026-06-01-old-plan.md",
   "deleted": true,
   "commitSha": "0a1b2c3d4e5f",
-  "commitUrl": "https://github.com/Oz-Networks/fxn-monorepo/commit/0a1b2c3d4e5f"
+  "commitUrl": "https://github.com/acme/app/commit/0a1b2c3d4e5f"
 }
 ```
 
@@ -417,7 +417,7 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
       "message": "mirra: call notes — sprint planning",
       "author": "mirra[bot]",
       "date": "2026-07-20T18:10:00Z",
-      "commitUrl": "https://github.com/Oz-Networks/fxn-monorepo/commit/a1b2c3d4e5f6"
+      "commitUrl": "https://github.com/acme/app/commit/a1b2c3d4e5f6"
     }
   ],
   "count": 1

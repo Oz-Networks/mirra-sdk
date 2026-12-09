@@ -18,12 +18,12 @@ different moments:
 - **A draft**, published the moment the thing exists: a prototype, a mockup, a
   plan, two options you want decided between. Teammates pin comments directly
   onto it, so it comes back as specific feedback on specific parts.
-- **A receipt**, published when work lands: evidence that the invisible thing
-  happened, and the face of your update card.
+- **A result**, published when work lands and a teammate should look at it:
+  evidence that the invisible thing happened, attached to its card.
 
-The ritual for both — which ledger op attaches the page, and when — lives in
-the **`mirra:ledger`** skill. Read it before publishing a page for your team;
-a page nobody attaches or mentions is a page nobody sees.
+The ritual for both — which ledger op attaches the page to the card, and
+when — lives in the **`mirra:ledger`** skill. Read it before publishing a page
+for your team; a page nobody attaches or mentions is a page nobody sees.
 
 ## Read the comments back with `listFeedback`
 
@@ -67,13 +67,7 @@ Two things worth knowing before you publish:
   **dark by default**, so `text-gray-800` or `bg-white` quietly produces
   unreadable text on a viewer's screen.
 - One screenful beats a long scroll. A teammate opens it on a phone, from a
-  feed, and gives it a glance.
-- If the page will be an update card's picture it gets screenshotted at
-  **900×540** and shown at about a third of that. That is a different design
-  problem — start from `poster.jsx` in the `mirra:ledger` skill, which has the
-  measured type scale already set, and pass `purpose: "poster"` so it stays out
-  of the artifacts library. A poster is a picture that happens to be built out
-  of a page; the library lists things people open.
+  card, and gives it a glance.
 - Use `editPage` for small changes; `updatePage` rewrites the whole source.
 - Structured dashboards over live Data collections don't need hand-written JSX
   at all — `createReportPage` / `upsertReportPage` generate them from a widget
@@ -158,7 +152,7 @@ Create a new page with JSX code. The code is compiled to HTML with React, Tailwi
 - `description` (string, *optional*): Optional description of the page
 - `visibility` (string, *optional*): Page visibility: "private" (default) or "public"
 - `graphId` (string, *optional*): Optional graph ID for the page's data source (e.g. a group graph for memory queries). The page URL stays under the caller's personal subdomain. The caller must be a member of the target graph.
-- `purpose` (string, *optional*): Set to "poster" when the page is the 900x540 picture that leads an update card — one line or one number set very large, meant to be looked at rather than read. Posters are kept out of the artifacts library, because a library lists things people open and a poster is not one of them. Omit for every normal page.
+- `purpose` (string, *optional*): Leave this off. "poster" marked the picture on an update card, which is retired. It is still accepted, and a page marked poster stays out of the artifacts library. Omit for every normal page.
 
 **Returns:**
 
