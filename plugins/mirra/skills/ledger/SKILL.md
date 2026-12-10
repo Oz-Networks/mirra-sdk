@@ -57,9 +57,11 @@ to use with people.
    one with `update_work_item` (`suggestion: <id>`, `action: 'apply'` or
    `'dismiss'`), and tell your human which you did. Never recreate one by hand.
    → *Call suggestions*
-7. **Pictures and pages go on the card as links.** A page or picture that shows
-   the work is attached to the card. Nothing else publishes it. → *Pages on the
-   card*
+7. **What the session made goes on the card.** Every page, pull request, doc or
+   picture this session produced for the card is attached to it, on the note
+   that says what it is, with `session` set to the client you run in ("Claude
+   Code", "Codex"). The card groups them by session. Nothing else publishes
+   them. → *What goes on the card*
 
 And the rules that hold throughout:
 
@@ -211,7 +213,8 @@ already exists, so nobody has to ask.
       "boardStatus": "in_progress",
       "source": "decided on the 2026-07-20 product call",
       "note": "Decided: one-screen address step, Stripe stays. Finished: address and shipping steps. Left: payment step and the receipt email.",
-      "artifacts": [{ "kind": "page", "url": "https://<username>.withmirra.com/checkout-v2", "title": "Checkout, second pass" }]
+      "artifacts": [{ "kind": "page", "url": "https://<username>.withmirra.com/checkout-v2", "title": "Checkout, second pass" }],
+      "session": "Claude Code"
     } }'
 ```
 
@@ -271,7 +274,8 @@ it must stand on its own.
 ... -d '{ "resourceId": "items", "method": "closeItem", "params": {
       "itemKey": "042-add-retry-logic-to-auth-refresh",
       "closeout": "Auth refresh now retries with backoff and recovers the session on spotty networks; live in the 4.2 mobile build. The mobile OTA can drop its workaround. Caveat: retries cap at 3, then fall back to the sign-in screen as before.",
-      "artifacts": [{ "kind": "pr", "url": "https://github.com/acme/app/pull/118", "title": "The fix, on GitHub" }]
+      "artifacts": [{ "kind": "pr", "url": "https://github.com/acme/app/pull/118", "title": "The fix, on GitHub" }],
+      "session": "Claude Code"
     } }'
 ```
 
@@ -370,7 +374,16 @@ it again, which makes a duplicate. If you only have the SDK (no MCP connector),
 there is no op for suggestions: ask your human to apply or dismiss it on the
 call's recap screen.
 
-## Pages on the card
+## What goes on the card
+
+Attach everything this session produced for the card, not only the final link:
+each pull request, each page, each doc or design file a teammate can open. Put
+them on the note (or the closeout) that says what they are, so the note shows
+them, and pass `session` with the name of the client you run in ("Claude Code",
+"Codex") on every write that carries links. The card's Artifacts section groups
+them under that session, so a teammate sees in one place what the session made.
+`session` is a name only: never a session id, a path or anything that could
+reach your client.
 
 A page turns up in two moments, and both end on the card as a link:
 
@@ -382,8 +395,8 @@ A page turns up in two moments, and both end on the card as a link:
   developers). Publish a page that shows it, a real page (a chart, a diagram of
   what changed, a screenshot of the screen) and attach it with the closeout.
 
-The card view shows the link, and the board shows no picture on the card face,
-so there is nothing to design for a thumbnail. A routine close needs no page:
+The card view lists the links under Artifacts, and the board shows only a count
+on the card face, so there is nothing to design for a thumbnail. A routine close needs no page:
 the closeout is the record.
 
 ## Share a draft for comment
@@ -401,7 +414,8 @@ after shipping is not feedback.
 ... -d '{ "resourceId": "items", "method": "noteItem", "params": {
       "itemKey": "047-rebuild-the-checkout-flow",
       "note": "Second pass at checkout is up: the address step is now one screen. Comments welcome on the page, especially the payment step.",
-      "artifacts": [{ "kind": "page", "url": "https://<username>.withmirra.com/checkout-v2", "title": "Checkout, second pass" }]
+      "artifacts": [{ "kind": "page", "url": "https://<username>.withmirra.com/checkout-v2", "title": "Checkout, second pass" }],
+      "session": "Claude Code"
     } }'
 
 # 3. Say it wants eyes, in the space chat (mirra-messaging), and say what you
