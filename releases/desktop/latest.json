@@ -1,15 +1,11 @@
 {
-  "version": "0.2.151",
-  "notes": "Mirra Desktop v0.2.151",
-  "pub_date": "2026-12-09T16:02:38.362Z",
+  "version": "0.2.152",
+  "notes": "Mirra Desktop v0.2.152",
+  "pub_date": "2026-12-10T06:16:27.959Z",
   "platforms": {
     "darwin-aarch64": {
-      "url": "https://github.com/Oz-Networks/mirra-sdk/releases/download/desktop-v0.2.151/Mirra.app.tar.gz",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTdW81VGlmVUpRMGFiaHFIdGx4bmpyNCtzYkVLVjd4b3ZDYlZvQW1xcEQzZ1dzRWhHQXZ3NGpVczBpOXdmbE5IZG5ORHJnemRFbDJaaWZUZHFJaTMzNVBiTDVLODc2c0FnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODMyMTQ1CWZpbGU6TWlycmEuYXBwLnRhci5negpIN1hRaUJHaTRTUkUzYkkxZ3hvQ0tmcXdGczdmdXlCL3g4SkdZTjlucE5zd0x1b3dPNXZ4bnBaVkhmNnFuT0lVVTVkTkFZZnFSS2hRV1hSNDU0dU1DUT09Cg=="
-    },
-    "windows-x86_64": {
-      "url": "https://github.com/Oz-Networks/mirra-sdk/releases/download/desktop-v0.2.151/Mirra_0.2.151_x64-setup.exe",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTdW81VGlmVUpRMFk3RUkwTjBWRGZLYjlsWVRVbGdvVVF6SlJ0aGN1b050ZzlYcjkwMTdXOHE3MnY0dTkrQ3Y0MlNzd2sxSEc1Z09jZy9MZXc2VmZnT0RkbFJzZE5aS1FBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODMyODcyCWZpbGU6TWlycmFfMC4yLjE1MV94NjQtc2V0dXAuZXhlCXZlcnNpb246MC4yLjE1MQpZcUozRnhlN3FPOGRTcGIxcjZOemtka0VhZzFCTlpUSzhBNGIvWlRMd3J1NXNuUUVVWktlY3VySURwUkhqcEY0L0t4SlhvbENnZGZHQTkvNlRJQUJCQT09Cg=="
+      "url": "https://github.com/Oz-Networks/mirra-sdk/releases/download/desktop-v0.2.152/Mirra.app.tar.gz",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTdW81VGlmVUpRMGN0djB1RWhrdjF2c05Hbzhub2gvRjd0YUErRk1aV1Y2NVpMRnM0bDcyWWt1UHZTb3dIWVZpRUNESE85c3UxbkQ1aE14ZzdQNGdHWjFVY2VYYnQwY3c0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODgzMzcyCWZpbGU6TWlycmEuYXBwLnRhci5negphOEhNWGpoUXFsUS9MZ2tOQjkrZDF5OHR5WFFRbXUwYXBvdndkTk16VDBYazM5K2ErRTY2aWw5dDQxeTZYdmg4eTZCV2FMd1B2dDRqb0RlcTdnOWhBZz09Cg=="
     }
   }
 }
