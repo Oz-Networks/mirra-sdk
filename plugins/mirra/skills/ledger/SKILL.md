@@ -396,8 +396,8 @@ A page turns up in two moments, and both end on the card as a link:
   what changed, a screenshot of the screen) and attach it with the closeout.
 
 The card view lists the links under Artifacts, and the board shows only a count
-on the card face, so there is nothing to design for a thumbnail. A routine close needs no page:
-the closeout is the record.
+on the card face, so there is nothing to design for a thumbnail. A routine close
+needs no page: the closeout is the record.
 
 ## Share a draft for comment
 
