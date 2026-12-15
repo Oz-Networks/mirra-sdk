@@ -1,15 +1,11 @@
 {
-  "version": "0.2.159",
-  "notes": "Function Desktop v0.2.159",
-  "pub_date": "2026-12-13T23:19:54.891Z",
+  "version": "0.2.160",
+  "notes": "Function Desktop v0.2.160",
+  "pub_date": "2026-12-15T03:11:31.169Z",
   "platforms": {
-    "windows-x86_64": {
-      "url": "https://github.com/Oz-Networks/mirra-sdk/releases/download/desktop-v0.2.159/Mirra_0.2.159_x64-setup.exe",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTdW81VGlmVUpRMGRQWXRocDAvWnBOZERYdjJ1NGw4K3ZJS2JkWVp6czRkOVpGODNBdVlsamR5azFoeGhCNERrWk5WdU4rUEZ5bHc5ek80Rm5BNE9GTi9LWFdLalZ3VUFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjAzOTg2CWZpbGU6TWlycmFfMC4yLjE1OV94NjQtc2V0dXAuZXhlCXZlcnNpb246MC4yLjE1OQpRcFJUOUt6MlpKWXgwVS9lOXRWRTgwcmdNcWVZSVliM0YySEhNWjUwRWVWMisxcktUV0E2ZUZHUFY5S01KbnR0OHhLQjh6WmRXQ011NWNwOEwvM0dBUT09Cg=="
-    },
     "darwin-aarch64": {
-      "url": "https://github.com/Oz-Networks/mirra-sdk/releases/download/desktop-v0.2.159/Mirra.app.tar.gz",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTdW81VGlmVUpRMFd0REM0d29qMWppZnNDS3FtTWx0ZTVxcjI1c1NWaEIxZWpsQXFyQWhIKzJtVXlESU5VQ0YzZUd5V3k4VDkvZXlKMyttYS9sYittQXQ1bkhoc21hdVFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjkxMTk1CWZpbGU6RnVuY3Rpb24uYXBwLnRhci5negpKM01BdTVsSDJDL28vZ2NJVThGZlRtSXZ0NjJ2VlN6cERlNnRnd0JuQkNraUJYa05LZzFRc2VhVW1kdHVUMFNMUjJ4clJKYitRUzhteWs4alJ4bGtDZz09Cg=="
+      "url": "https://github.com/Oz-Networks/mirra-sdk/releases/download/desktop-v0.2.160/Mirra.app.tar.gz",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTdW81VGlmVUpRMFhpUmV5WEVmQWQzdjZVejhCV0JvaUhWTkZBd2NwYmlqUWI5TjR6MDlQU0FkV1AwcEp4enV4RzRvVU9pcGxWUy9TSlhLSitRd2RNYVUxVk1UUWdHd0FFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MzA0Mjc4CWZpbGU6RnVuY3Rpb24uYXBwLnRhci5negpSRExwV3N0UmUyWHhaTTVWM2JWbnRBdXlnb0F6dkpUcm9XOUdDQnk0TFZVcnNCVmlmcU1vVzFGNjdnQ0tLSHhFd0t3bHRPRHF1TWFKaTI4cDVFVmtDQT09Cg=="
     }
   }
 }
