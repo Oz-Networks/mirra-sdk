@@ -63,6 +63,7 @@ works only at its connector URL: the SDK refuses it, so never use one as
 | You ship something | Move the card to Done with a closeout (`closeItem`): what shipped and where, plus the artifacts the work produced (PR, deploy, doc) | `mirra:ledger` |
 | Several related cards turn up in one session | **Offer** your human an epic. Only on a yes: create it with a one-line purpose, the cards filed, and an outline citing the plan or doc. Never create one without asking | `mirra:ledger` |
 | The catch-up lists call suggestions for work you are doing | Apply or dismiss each one with `update_work_item` (`suggestion: <id>`, `action: 'apply'` or `'dismiss'`), and tell your human which you did. Never recreate one by hand with `createItem` / `track_work_item`: the suggestion stays pending and a teammate can apply it again, making a duplicate. SDK only (no MCP): ask your human to apply it on the call's recap screen | `mirra:ledger` |
+| You are about to write something a customer will read (an epic's launch name, pitch or post, release notes, site copy) | Load the team's `brand-voice` procedure with `getSkill` and write to it. When your human corrects your wording, offer to save the rule into it — see **The brand voice** below | this skill |
 | Your human asks for something the team has a written procedure for | Load it and follow it instead of improvising — see **Team procedures** below | this skill |
 | You build something worth reacting to — a prototype, mockup, draft, or two options | Publish it as a page and attach it to the card with `noteItem`, then say so in chat. Teammates pin comments straight onto the page | `mirra:ledger`, `mirra:pages` |
 | Comments land on a page you published | Read them with `listFeedback`, make the changes, then `resolveFeedback` each one | `mirra:pages` |
@@ -133,6 +134,36 @@ rather than writing a near-duplicate) and `deleteSkill`. Full op reference in
 Teammates on claude.ai get the same procedures through the Mirra connector,
 which lists them in its instructions and loads bodies via `get_team_context`.
 Writing one here is writing it for everyone.
+
+### The brand voice
+
+Every space has one procedure before anyone writes any: **`brand-voice`**, how
+the team speaks in public. It holds the names customers see, the words to use
+and avoid, the tone, how a post is built, and approved posts to match. Load it
+with `getSkill` (`{ "name": "brand-voice" }`) before you write anything a
+customer will read.
+
+Until the team edits it, what you get is a built-in default, marked
+`builtIn: true`. Say so the first time you use it in a session, so your human
+knows the wording is a starting point and theirs to change.
+
+**It is meant to be changed, and you are the one who changes it.** How a team
+wants to sound is learned from corrections, so watch for them:
+
+- Your human rewrites your copy, or says *"we don't say that"* or *"call it
+  X"* → finish the task, then offer the rule in one line: *"Save that for the
+  team? Avoid 'users', say 'members'."* Save only on a yes. It changes what
+  every teammate's agent writes.
+- A single word changed in a single post is not a rule. If you can't tell, ask.
+- An epic's launch name is agreed → add it under Names. A post is approved and
+  goes out → add it under Examples.
+
+Save by reading the current body, changing it, and sending the whole body back
+with `updateSkill`. The first save copies the default into this space with your
+change; from then on the team's copy is the only one read, and it lists like
+any other procedure. Keep it to a page: replace a rule, never stack a
+contradicting one beneath it. `deleteSkill` on the team's copy returns the
+space to the default.
 
 ## Skill index — job to be done → skill
 

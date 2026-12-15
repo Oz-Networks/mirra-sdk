@@ -326,6 +326,12 @@ offer both with the epic:
 Your human decides which; you draft the words. The server refuses an epic
 without a `launch`.
 
+**Write to the team's brand voice.** Before you draft a name, a pitch or a
+post, load the space's `brand-voice` procedure (`getSkill` on the `skills`
+resource, or `get_team_context` with `procedure: "brand-voice"` over MCP) and
+follow it: its names, its words to avoid, its approved posts. When your human
+changes your wording, offer to save the rule there, as that procedure says.
+
 **On a yes, create it in one call**: a one-line purpose, the launch, the cards
 filed, and an outline of the parts not yet carded, written from the plan or doc
 it came from, which you cite in `sources`. When it launches, the announcement is
@@ -380,9 +386,10 @@ write.
 
 **Write the post before you close the epic.** An epic that launches closes only
 once it has a draft post. Write it when the work has shipped, from what
-actually shipped (the cards' closeouts), not from the plan: lead with what the
-customer can now do, and claim nothing that is not live. Show it to your human,
-change what they change, then save it. `launch` without a `plan` lays the
+actually shipped (the cards' closeouts), not from the plan, and in the team's
+brand voice: lead with what the customer can now do, and claim nothing that is
+not live. Show it to your human, change what they change, then save it. Once it
+goes out, add it to the brand voice's Examples. `launch` without a `plan` lays the
 fields you pass over the stored decision, so the name and pitch stay:
 
 ```bash

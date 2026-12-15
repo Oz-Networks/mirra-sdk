@@ -39,7 +39,7 @@ Replace `{operation}` with the operation name from the table below.
 | Operation | Description |
 |-----------|-------------|
 | `listSkills` | List the procedures available here as a menu — one trigger line each, no bodies. If this space be... |
-| `getSkill` | Load one procedure by name. Returns the full markdown body — follow it. |
+| `getSkill` | Load one procedure by name. Returns the full markdown body — follow it. builtIn: true means it is... |
 | `createSkill` | Write a new procedure so teammates’ agents can run it. The procedure stays in this space unless y... |
 | `updateSkill` | Revise a procedure in place, at whichever level holds it. Any member of the space can improve any... |
 | `deleteSkill` | Delete a procedure. Deletes the space's own copy first, so removing one that overrode an organiza... |
@@ -48,11 +48,11 @@ Replace `{operation}` with the operation name from the table below.
 
 ### `listSkills`
 
-List the procedures available here as a menu — one trigger line each, no bodies. If this space belongs to an organization, the organization's procedures are included and the space's own override them by name. Call this once per session; load a body with getSkill only when a description matches what you are about to do.
+List the procedures available here as a menu — one trigger line each, no bodies. If this space belongs to an organization, the organization's procedures are included and the space's own override them by name. An entry marked builtIn is a default nobody here has edited yet (brand-voice, how the team speaks in public); it reads like any other. Call this once per session; load a body with getSkill only when a description matches what you are about to do.
 
 **Returns:**
 
-`AdapterOperationResult`: Returns { count, skills[] }. Each entry: { name, description, tags, updatedAt, scope }.
+`AdapterOperationResult`: Returns { count, skills[] }. Each entry: { name, description, tags, updatedAt, scope, builtIn }.
 
 **Example:**
 
@@ -65,7 +65,7 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
 
 ### `getSkill`
 
-Load one procedure by name. Returns the full markdown body — follow it.
+Load one procedure by name. Returns the full markdown body — follow it. builtIn: true means it is the default text and nobody here has edited it yet.
 
 **Arguments:**
 
@@ -73,7 +73,7 @@ Load one procedure by name. Returns the full markdown body — follow it.
 
 **Returns:**
 
-`AdapterOperationResult`: Returns { name, description, body, tags, authorUserId, updatedAt, scope }.
+`AdapterOperationResult`: Returns { name, description, body, tags, authorUserId, updatedAt, scope, builtIn }.
 
 **Example:**
 
@@ -111,7 +111,7 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
 
 ### `updateSkill`
 
-Revise a procedure in place, at whichever level holds it. Any member of the space can improve any procedure, including one the organization owns.
+Revise a procedure in place, at whichever level holds it. Any member of the space can improve any procedure, including one the organization owns. Revising a built-in default (builtIn: true) saves this space's own copy with your change, and that copy is what everyone here reads from then on.
 
 **Arguments:**
 
@@ -135,7 +135,7 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
 
 ### `deleteSkill`
 
-Delete a procedure. Deletes the space's own copy first, so removing one that overrode an organization procedure restores the organization's.
+Delete a procedure. Deletes the space's own copy first, so removing one that overrode an organization procedure restores the organization's, and removing a copy of a built-in default restores the default.
 
 **Arguments:**
 

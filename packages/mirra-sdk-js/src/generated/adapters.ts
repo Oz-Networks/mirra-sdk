@@ -3663,6 +3663,7 @@ export interface SkillSummary {
   tags: any; // Tags for discovery
   updatedAt: string; // Last revision timestamp (ISO 8601)
   scope?: string; // "space" or "organization" — which level holds this procedure. Absent when the space belongs to no organization.
+  builtIn?: boolean; // True when this is a built-in default nobody here has edited. Absent on a procedure the space or organization wrote.
 }
 
 export interface SkillListData {
@@ -3678,6 +3679,7 @@ export interface SkillDetailData {
   tags: any; // Tags for discovery
   updatedAt: string; // Last revision timestamp (ISO 8601)
   scope?: string; // "space" or "organization" — which level holds this procedure. Absent when the space belongs to no organization.
+  builtIn?: boolean; // True when this is a built-in default nobody here has edited. Absent on a procedure the space or organization wrote.
   body: string; // The procedure, as markdown
   authorUserId: string; // User who last wrote this procedure
 }
@@ -3690,6 +3692,7 @@ export interface SkillCreateData {
   tags: any; // Tags for discovery
   updatedAt: string; // Last revision timestamp (ISO 8601)
   scope?: string; // "space" or "organization" — which level holds this procedure. Absent when the space belongs to no organization.
+  builtIn?: boolean; // True when this is a built-in default nobody here has edited. Absent on a procedure the space or organization wrote.
   body: string; // The procedure, as markdown
   authorUserId: string; // User who last wrote this procedure
 }
@@ -3702,6 +3705,7 @@ export interface SkillUpdateData {
   tags: any; // Tags for discovery
   updatedAt: string; // Last revision timestamp (ISO 8601)
   scope?: string; // "space" or "organization" — which level holds this procedure. Absent when the space belongs to no organization.
+  builtIn?: boolean; // True when this is a built-in default nobody here has edited. Absent on a procedure the space or organization wrote.
   body: string; // The procedure, as markdown
   authorUserId: string; // User who last wrote this procedure
 }
@@ -9480,7 +9484,7 @@ function createHypertradeAdapter(sdk: MirraSDK) {
 function createSkillsAdapter(sdk: MirraSDK) {
   return {
     /**
-     * List the procedures available here as a menu — one trigger line each, no bodies. If this space belongs to an organization, the organization's procedures are included and the space's own override them by name. Call this once per session; load a body with getSkill only when a description matches what you are about to do.
+     * List the procedures available here as a menu — one trigger line each, no bodies. If this space belongs to an organization, the organization's procedures are included and the space's own override them by name. An entry marked builtIn is a default nobody here has edited yet (brand-voice, how the team speaks in public); it reads like any other. Call this once per session; load a body with getSkill only when a description matches what you are about to do.
      * @returns Promise<SkillListData> Typed flat response with IDE autocomplete
      */
     listSkills: async (args?: {}): Promise<SkillListData> => {
@@ -9492,7 +9496,7 @@ function createSkillsAdapter(sdk: MirraSDK) {
     },
 
     /**
-     * Load one procedure by name. Returns the full markdown body — follow it.
+     * Load one procedure by name. Returns the full markdown body — follow it. builtIn: true means it is the default text and nobody here has edited it yet.
      * @param args.name - The procedure name, as returned by listSkills
      * @returns Promise<SkillDetailData> Typed flat response with IDE autocomplete
      */
@@ -9522,7 +9526,7 @@ function createSkillsAdapter(sdk: MirraSDK) {
     },
 
     /**
-     * Revise a procedure in place, at whichever level holds it. Any member of the space can improve any procedure, including one the organization owns.
+     * Revise a procedure in place, at whichever level holds it. Any member of the space can improve any procedure, including one the organization owns. Revising a built-in default (builtIn: true) saves this space's own copy with your change, and that copy is what everyone here reads from then on.
      * @param args.name - The procedure to update
      * @param args.description - New trigger line (optional)
      * @param args.body - New markdown body (optional)
@@ -9538,7 +9542,7 @@ function createSkillsAdapter(sdk: MirraSDK) {
     },
 
     /**
-     * Delete a procedure. Deletes the space's own copy first, so removing one that overrode an organization procedure restores the organization's.
+     * Delete a procedure. Deletes the space's own copy first, so removing one that overrode an organization procedure restores the organization's, and removing a copy of a built-in default restores the default.
      * @param args.name - The procedure to delete
      * @returns Promise<SkillDeleteData> Typed flat response with IDE autocomplete
      */
