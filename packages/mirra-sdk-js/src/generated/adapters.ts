@@ -641,11 +641,12 @@ export interface ItemsCreateItemArgs {
   epic?: string; // An epicKey to file the card under (listItems with kind "epic" lists them)
   replaces?: string; // The itemKey of a CLOSED item this card continues — the card view shows that item's notes and links as earlier history
   note?: string; // The first note on the card. When the work was under way before anyone tracked it, write the catch-up note here: what was decided, what is finished, what is left
-  kind?: string; // "card" (default) or "epic". An epic groups related cards: only create one after your human said yes to it. With "epic", pass title, purpose, outline, sources and cards
+  kind?: string; // "card" (default) or "epic". An epic groups related cards: only create one after your human said yes to it. With "epic", pass title, purpose, launch, outline, sources and cards
   purpose?: string; // kind "epic": one line saying what the epic is for (max 280 chars)
   outline?: any[]; // kind "epic": the parts of the work, [{ text, itemKey? }] — set itemKey on a line once a card exists for it, so it does not count twice in progress (max 50 lines)
   sources?: any[]; // kind "epic": the plan, spec or doc the outline came from — paths or URLs (max 20)
   cards?: any[]; // kind "epic": itemKeys of existing cards to file under the new epic (max 50)
+  launch?: any; // kind "epic": REQUIRED. How this work reaches customers, settled with your human before you create the epic. Either { plan: "launch", name, pitch, post? } — name is what customers will call it (max 80 chars), pitch is one line on what it does for them (max 280), post is the draft announcement (max 2000; it must exist before the epic can close) — or { plan: "none", reason } for internal work with nothing to announce, such as a refactor (reason max 140)
 }
 export interface ItemsProposeItemArgs {
   title: string; // Imperative, specific title for the proposed work in plain language (max 200 chars) — renders on teammates' home feeds
@@ -684,12 +685,13 @@ export interface ItemsNoteItemArgs {
   session?: string; // The product name of the agent client you are running in: "Claude Code", "Codex", or your client's name. A name only, never a session id, path or URL; anything past 40 characters is cut. Shown on the card beside the artifacts you attach, grouping what this session produced. Pass it whenever you pass artifacts.
   boardStatus?: string; // Move the card to this column (a key from the space's status list). Moving to a finished status closes it; moving a done card out of one reopens it; a proposal moves only between unstarted statuses until it is decided
   epic?: string; // File the card under this epicKey; pass an empty string (or null) to take it out of its epic. With kind "epic": the epicKey to edit
-  kind?: string; // "card" (default) or "epic" — edit an epic's title, purpose, outline, sources or status instead of a card
+  kind?: string; // "card" (default) or "epic" — edit an epic's title, purpose, outline, sources, launch or status instead of a card
   title?: string; // kind "epic": a new name
   purpose?: string; // kind "epic": a new one-line purpose
   outline?: any[]; // kind "epic": the WHOLE outline, replacing the stored one — [{ text, itemKey? }]. Set itemKey on a line once a card covers it
   sources?: any[]; // kind "epic": the WHOLE sources list, replacing the stored one
-  status?: string; // kind "epic": "open" or "done"
+  status?: string; // kind "epic": "open" or "done". "done" is refused while the launch is undecided, or while a launch has no draft post
+  launch?: any; // kind "epic": the launch decision. With plan it replaces the stored one: { plan: "launch", name, pitch, post? } or { plan: "none", reason }. Without plan, the fields you pass are laid over the stored decision — { post: "..." } saves the draft post and keeps the name and pitch
 }
 export interface ItemsListItemsArgs {
   status?: string; // Filter to one status: "open", "proposed", or "done". An explicit status is unwindowed — "done" reaches the full history (still capped by limit)
@@ -3746,6 +3748,7 @@ export interface Epic {
   status: any; // Epic status
   outline: any; // Parts of the work: [{ text, itemKey?, hasCard }]
   sources: any; // The plan, spec or doc the outline came from
+  launch?: any; // The launch decision: { plan: "launch", name, pitch, post? } or { plan: "none", reason }. Absent when nobody has decided yet
   progress: any; // Derived: { done, total, cards, outlineOnly } — finished cards out of cards plus outline lines with no card
 }
 
@@ -9565,11 +9568,12 @@ function createItemsAdapter(sdk: MirraSDK) {
      * @param args.epic - An epicKey to file the card under (listItems with kind "epic" lists them) (optional)
      * @param args.replaces - The itemKey of a CLOSED item this card continues — the card view shows that item's notes and links as earlier history (optional)
      * @param args.note - The first note on the card. When the work was under way before anyone tracked it, write the catch-up note here: what was decided, what is finished, what is left (optional)
-     * @param args.kind - "card" (default) or "epic". An epic groups related cards: only create one after your human said yes to it. With "epic", pass title, purpose, outline, sources and cards (optional)
+     * @param args.kind - "card" (default) or "epic". An epic groups related cards: only create one after your human said yes to it. With "epic", pass title, purpose, launch, outline, sources and cards (optional)
      * @param args.purpose - kind "epic": one line saying what the epic is for (max 280 chars) (optional)
      * @param args.outline - kind "epic": the parts of the work, [{ text, itemKey? }] — set itemKey on a line once a card exists for it, so it does not count twice in progress (max 50 lines) (optional)
      * @param args.sources - kind "epic": the plan, spec or doc the outline came from — paths or URLs (max 20) (optional)
      * @param args.cards - kind "epic": itemKeys of existing cards to file under the new epic (max 50) (optional)
+     * @param args.launch - kind "epic": REQUIRED. How this work reaches customers, settled with your human before you create the epic. Either { plan: "launch", name, pitch, post? } — name is what customers will call it (max 80 chars), pitch is one line on what it does for them (max 280), post is the draft announcement (max 2000; it must exist before the epic can close) — or { plan: "none", reason } for internal work with nothing to announce, such as a refactor (reason max 140) (optional)
      * @returns Promise<ItemsCreateData> Typed flat response with IDE autocomplete
      */
     createItem: async (args: ItemsCreateItemArgs): Promise<ItemsCreateData> => {
@@ -9658,12 +9662,13 @@ function createItemsAdapter(sdk: MirraSDK) {
      * @param args.session - The product name of the agent client you are running in: "Claude Code", "Codex", or your client's name. A name only, never a session id, path or URL; anything past 40 characters is cut. Shown on the card beside the artifacts you attach, grouping what this session produced. Pass it whenever you pass artifacts. (optional)
      * @param args.boardStatus - Move the card to this column (a key from the space's status list). Moving to a finished status closes it; moving a done card out of one reopens it; a proposal moves only between unstarted statuses until it is decided (optional)
      * @param args.epic - File the card under this epicKey; pass an empty string (or null) to take it out of its epic. With kind "epic": the epicKey to edit (optional)
-     * @param args.kind - "card" (default) or "epic" — edit an epic's title, purpose, outline, sources or status instead of a card (optional)
+     * @param args.kind - "card" (default) or "epic" — edit an epic's title, purpose, outline, sources, launch or status instead of a card (optional)
      * @param args.title - kind "epic": a new name (optional)
      * @param args.purpose - kind "epic": a new one-line purpose (optional)
      * @param args.outline - kind "epic": the WHOLE outline, replacing the stored one — [{ text, itemKey? }]. Set itemKey on a line once a card covers it (optional)
      * @param args.sources - kind "epic": the WHOLE sources list, replacing the stored one (optional)
-     * @param args.status - kind "epic": "open" or "done" (optional)
+     * @param args.status - kind "epic": "open" or "done". "done" is refused while the launch is undecided, or while a launch has no draft post (optional)
+     * @param args.launch - kind "epic": the launch decision. With plan it replaces the stored one: { plan: "launch", name, pitch, post? } or { plan: "none", reason }. Without plan, the fields you pass are laid over the stored decision — { post: "..." } saves the draft post and keeps the name and pitch (optional)
      * @returns Promise<ItemsNoteData> Typed flat response with IDE autocomplete
      */
     noteItem: async (args: ItemsNoteItemArgs): Promise<ItemsNoteData> => {

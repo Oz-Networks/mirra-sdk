@@ -66,15 +66,16 @@ Create an open work item — work the team has already agreed should happen (dec
 - `epic` (string, *optional*): An epicKey to file the card under (listItems with kind "epic" lists them)
 - `replaces` (string, *optional*): The itemKey of a CLOSED item this card continues — the card view shows that item's notes and links as earlier history
 - `note` (string, *optional*): The first note on the card. When the work was under way before anyone tracked it, write the catch-up note here: what was decided, what is finished, what is left
-- `kind` (string, *optional*): "card" (default) or "epic". An epic groups related cards: only create one after your human said yes to it. With "epic", pass title, purpose, outline, sources and cards
+- `kind` (string, *optional*): "card" (default) or "epic". An epic groups related cards: only create one after your human said yes to it. With "epic", pass title, purpose, launch, outline, sources and cards
 - `purpose` (string, *optional*): kind "epic": one line saying what the epic is for (max 280 chars)
 - `outline` (array, *optional*): kind "epic": the parts of the work, [{ text, itemKey? }] — set itemKey on a line once a card exists for it, so it does not count twice in progress (max 50 lines)
 - `sources` (array, *optional*): kind "epic": the plan, spec or doc the outline came from — paths or URLs (max 20)
 - `cards` (array, *optional*): kind "epic": itemKeys of existing cards to file under the new epic (max 50)
+- `launch` (object, *optional*): kind "epic": REQUIRED. How this work reaches customers, settled with your human before you create the epic. Either { plan: "launch", name, pitch, post? } — name is what customers will call it (max 80 chars), pitch is one line on what it does for them (max 280), post is the draft announcement (max 2000; it must exist before the epic can close) — or { plan: "none", reason } for internal work with nothing to announce, such as a refactor (reason max 140)
 
 **Returns:**
 
-`AdapterOperationResult`: Returns: item ({ itemKey, status, boardStatus, boardStatusName, epic, replaces, title, ownerUserId, ownerName, source, via, artifacts, notes, createdAt, updatedAt }); with kind "epic": epic ({ epicKey, title, purpose, status, outline, sources, progress }) and filed (the itemKeys filed under it)
+`AdapterOperationResult`: Returns: item ({ itemKey, status, boardStatus, boardStatusName, epic, replaces, title, ownerUserId, ownerName, assignees (everyone on the card when more than the owner), source, via, artifacts, notes, createdAt, updatedAt }); with kind "epic": epic ({ epicKey, title, purpose, status, launch, outline, sources, progress }) and filed (the itemKeys filed under it)
 
 **Example:**
 
@@ -337,12 +338,13 @@ Update a card: move it to another board column, add a progress note, file it und
 - `session` (string, *optional*): The product name of the agent client you are running in: "Claude Code", "Codex", or your client's name. A name only, never a session id, path or URL; anything past 40 characters is cut. Shown on the card beside the artifacts you attach, grouping what this session produced. Pass it whenever you pass artifacts.
 - `boardStatus` (string, *optional*): Move the card to this column (a key from the space's status list). Moving to a finished status closes it; moving a done card out of one reopens it; a proposal moves only between unstarted statuses until it is decided
 - `epic` (string, *optional*): File the card under this epicKey; pass an empty string (or null) to take it out of its epic. With kind "epic": the epicKey to edit
-- `kind` (string, *optional*): "card" (default) or "epic" — edit an epic's title, purpose, outline, sources or status instead of a card
+- `kind` (string, *optional*): "card" (default) or "epic" — edit an epic's title, purpose, outline, sources, launch or status instead of a card
 - `title` (string, *optional*): kind "epic": a new name
 - `purpose` (string, *optional*): kind "epic": a new one-line purpose
 - `outline` (array, *optional*): kind "epic": the WHOLE outline, replacing the stored one — [{ text, itemKey? }]. Set itemKey on a line once a card covers it
 - `sources` (array, *optional*): kind "epic": the WHOLE sources list, replacing the stored one
-- `status` (string, *optional*): kind "epic": "open" or "done"
+- `status` (string, *optional*): kind "epic": "open" or "done". "done" is refused while the launch is undecided, or while a launch has no draft post
+- `launch` (object, *optional*): kind "epic": the launch decision. With plan it replaces the stored one: { plan: "launch", name, pitch, post? } or { plan: "none", reason }. Without plan, the fields you pass are laid over the stored decision — { post: "..." } saves the draft post and keeps the name and pitch
 
 **Returns:**
 
@@ -401,7 +403,7 @@ Read the space's live work ledger — every open and proposed item, plus items c
 
 **Returns:**
 
-`AdapterOperationResult`: Returns: items (array of { itemKey, status, boardStatus, boardStatusName, epic, replaces, title, ownerUserId, ownerName, source, via, artifacts, doneAt, createdAt, updatedAt }), statuses (the space's board columns, in order: [{ key, name, group }]), count, total (how many matched before the row cap), omitted + limit when the cap left rows out, and on windowed listings doneWindowDays + doneOmitted (how many older done items were left out). With kind "epic": epics ([{ epicKey, title, purpose, status, outline: [{ text, itemKey?, hasCard }], sources, progress: { done, total, cards, outlineOnly } }]) and statuses
+`AdapterOperationResult`: Returns: items (array of { itemKey, status, boardStatus, boardStatusName, epic, replaces, title, ownerUserId, ownerName, source, via, artifacts, doneAt, createdAt, updatedAt }), statuses (the space's board columns, in order: [{ key, name, group }]), count, total (how many matched before the row cap), omitted + limit when the cap left rows out, and on windowed listings doneWindowDays + doneOmitted (how many older done items were left out). With kind "epic": epics ([{ epicKey, title, purpose, status, launch, outline: [{ text, itemKey?, hasCard }], sources, progress: { done, total, cards, outlineOnly } }]) and statuses
 
 **Example:**
 

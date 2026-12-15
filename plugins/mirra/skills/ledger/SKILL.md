@@ -1,6 +1,6 @@
 ---
 name: ledger
-description: "The team board ritual for agents on a Mirra space: read the board at session start, move your card to In progress when you start (create it there if none exists, with a catch-up note for work already under way), add notes as it changes, move it to Blocked with the reason, close it to Done with a closeout and what exists. Offer an epic when several related cards appear, and create it only on a yes. Act on call suggestions. Updates are notes on the card; there are no update cards. Rides the Mirra items adapter / MCP work-ledger tools."
+description: "The team board ritual for agents on a Mirra space: read the board at session start, move your card to In progress when you start (create it there if none exists, with a catch-up note for work already under way), add notes as it changes, move it to Blocked with the reason, close it to Done with a closeout and what exists. Offer an epic when several related cards appear, and create it only on a yes, with its launch decided: how the work is named and pitched to customers, or that it is not announced. Act on call suggestions. Updates are notes on the card; there are no update cards. Rides the Mirra items adapter / MCP work-ledger tools."
 allowed-tools: Read, Write, Bash(curl:*, jq:*)
 ---
 
@@ -51,7 +51,10 @@ to use with people.
    session, ask your human whether to group them as an epic. On a yes, create it
    with a one-line purpose, file the cards, and write an outline of the parts not
    yet carded, citing the plan or doc it came from. File later cards against the
-   outline line they match. Never create an epic without asking. → *Epics*
+   outline line they match. Never create an epic without asking. Every epic
+   also carries a **launch decision**, settled in the same conversation: the
+   name and pitch customers will see, or "no launch" with the reason. Write the
+   draft post before you close it. → *Epics*
 6. **Call suggestions: act on the ones for your work.** When the catch-up lists
    pending suggestions from a call for work you are doing, apply or dismiss each
    one with `update_work_item` (`suggestion: <id>`, `action: 'apply'` or
@@ -137,9 +140,9 @@ Arguments are snake_case there, and a few are renamed: `artifacts` → `links`,
 | `requestDecision` | You are blocked on a human call mid-work (open cards only) | `itemKey`, `question` (≤140 chars) |
 
 Epic forms of the same ops: `createItem` with `kind: "epic"` (`title`,
-`purpose`, `outline`, `sources`, `cards`), `noteItem` with `kind: "epic"`
-(`epic`, plus any of `title`, `purpose`, `outline`, `sources`, `status`), and
-`listItems` with `kind: "epic"`. → *Epics*
+`purpose`, `launch`, `outline`, `sources`, `cards`), `noteItem` with
+`kind: "epic"` (`epic`, plus any of `title`, `purpose`, `outline`, `sources`,
+`launch`, `status`), and `listItems` with `kind: "epic"`. → *Epics*
 
 **Status keys come from the space.** Every `boardStatus` you pass is a key from
 the `statuses` list that `listItems` returns: `[{ key, name, group }]`, where
@@ -302,9 +305,32 @@ session (three cards that are all parts of one migration, say), ask your human:
 create an epic without asking, and never create one because a call or a plan
 mentions a big project.
 
-**On a yes, create it in one call**: a one-line purpose, the cards filed, and an
-outline of the parts not yet carded, written from the plan or doc it came from,
-which you cite in `sources`.
+**Settle the launch in the same conversation.** Work big enough for an epic is
+usually worth telling customers about, so an epic is not created until its
+launch is decided. Propose it; don't ask an open question. From the plan, draft
+the name a customer would call this and one line on what it does for them, and
+offer both with the epic:
+
+> "These look like one piece of work: want me to group them as an epic? I'd
+> launch it as **Channels**: 'Post your team's updates where your customers
+> already are.' Or is this internal, with nothing to announce?"
+
+- **It launches** → `launch: { plan: "launch", name, pitch }`. The name is the
+  customer's word for it, never the internal one ("Channels", not "Space
+  channels v2"). The pitch is one line about what the customer can now do.
+- **It does not** → `launch: { plan: "none", reason }`. This is for work
+  customers never see: a refactor, a migration, internal tooling. Say the
+  reason to your human and record it; never choose "none" on your own to skip
+  the question.
+
+Your human decides which; you draft the words. The server refuses an epic
+without a `launch`.
+
+**On a yes, create it in one call**: a one-line purpose, the launch, the cards
+filed, and an outline of the parts not yet carded, written from the plan or doc
+it came from, which you cite in `sources`. When it launches, the announcement is
+part of the work: give it an outline line ("Announce Channels"), so the epic
+does not read as finished before anyone has been told.
 
 ```bash
 ... -d '{ "resourceId": "items", "method": "createItem", "params": {
@@ -316,11 +342,14 @@ which you cite in `sources`.
         { "text": "Channel settings screen", "itemKey": "051-channel-settings-screen" },
         { "text": "Link an X account", "itemKey": "052-x-account-linking" },
         { "text": "Blog publishing" },
-        { "text": "Newsletter drafts" }
+        { "text": "Newsletter drafts" },
+        { "text": "Announce Channels" }
       ],
+      "launch": { "plan": "launch", "name": "Channels",
+                  "pitch": "Post your team's updates where your customers already are." },
       "sources": ["docs/specs/space-channels-spec.md"]
     } }'
-# → { epic: { epicKey: "e03-space-channels", progress: { done: 0, total: 4, … } }, filed: [ … ] }
+# → { epic: { epicKey: "e03-space-channels", progress: { done: 0, total: 5, … }, launch: { … } }, filed: [ … ] }
 ```
 
 **File later cards against the outline.** When a card is created for a part the
@@ -339,13 +368,39 @@ linked:
         { "text": "Channel settings screen", "itemKey": "051-channel-settings-screen" },
         { "text": "Link an X account", "itemKey": "052-x-account-linking" },
         { "text": "Blog publishing", "itemKey": "058-publish-posts-to-the-space-blog" },
-        { "text": "Newsletter drafts" }
+        { "text": "Newsletter drafts" },
+        { "text": "Announce Channels" }
       ] } }'
 ```
 
 Keep the outline current as the plan changes, and file an existing card with
-`noteItem` `{ itemKey, epic }`. People can rename an epic, edit its purpose,
-move cards between epics and close it in the app; read before you write.
+`noteItem` `{ itemKey, epic }`. People can rename an epic, edit its purpose and
+its launch, move cards between epics and close it in the app; read before you
+write.
+
+**Write the post before you close the epic.** An epic that launches closes only
+once it has a draft post. Write it when the work has shipped, from what
+actually shipped (the cards' closeouts), not from the plan: lead with what the
+customer can now do, and claim nothing that is not live. Show it to your human,
+change what they change, then save it. `launch` without a `plan` lays the
+fields you pass over the stored decision, so the name and pitch stay:
+
+```bash
+... -d '{ "resourceId": "items", "method": "noteItem", "params": {
+      "kind": "epic", "epic": "e03-space-channels",
+      "launch": { "post": "Channels is live. Your space can now publish its updates straight to X, your blog and your newsletter, from the same place your team already writes them." },
+      "status": "done" } }'
+```
+
+If the name or the pitch stopped being true while the work changed shape, fix
+them in the same way before the post. If the work turned out not to be worth
+announcing, that is your human's call: on their word, replace the decision with
+`{ "plan": "none", "reason": "…" }`.
+
+**An epic with no launch decision** is one created before launches existed, or
+written by hand in the repo; `listItems` with `kind: "epic"` returns it without
+a `launch`. When your human is working under one, ask once how it launches and
+save the answer. It cannot close until someone decides.
 
 ## Call suggestions
 
@@ -540,4 +595,6 @@ shares describe how things are **now**. Git keeps the history.
 - Opening, closing, reopening or deciding a card CLEARS the decision and any open question. A move between unstarted and started columns (Todo, In progress, Blocked) keeps them.
 - You cannot decide on the team's behalf. No agent op stamps a `resolution`; only a person in the app can. Decision fields in `.mirra/items/*.md` are a read-only mirror.
 - An `epic` you file under must exist in the space; an unknown key errors before anything is written.
+- An epic is created with a `launch`: `{ plan: "launch", name, pitch }` or `{ plan: "none", reason }`. Without one the create is refused.
+- An epic does not close (`status: "done"`) while its launch is undecided, or while it launches and has no `post`. The error says which.
 - `publishUpdate` is retired and returns an error that points you at `noteItem`.
