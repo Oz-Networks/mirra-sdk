@@ -1,15 +1,11 @@
 {
-  "version": "0.2.163",
-  "notes": "Function Desktop v0.2.163",
-  "pub_date": "2026-12-16T06:09:11.431Z",
+  "version": "0.2.164",
+  "notes": "Function Desktop v0.2.164",
+  "pub_date": "2026-12-16T07:17:11.790Z",
   "platforms": {
     "darwin-aarch64": {
-      "url": "https://github.com/Oz-Networks/mirra-sdk/releases/download/desktop-v0.2.163/Mirra.app.tar.gz",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTdW81VGlmVUpRMFY2ZWc4a1lkZ3NaMU5vVnl2Qk1oZnRuemJ3MVFYSGJ4dW9EaWt2cnRYTjE4Q3NzRzJzTFdHcGZZcUtxUFlnSjJkeWNkVXdFeXRaTkRHSU5GSGYwVXdRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NDAxMzM5CWZpbGU6RnVuY3Rpb24uYXBwLnRhci5negpVT0lSNjlKaUxUYmEyNFVZSDkyYUViWi9Oekc3SmtYZk9pREUxamxObE9palVnNTVmRC9Qd2pjYWNZaGk4c21BL1ExQzBXcDFjUnJpTm5jdU40RkJBdz09Cg=="
-    },
-    "windows-x86_64": {
-      "url": "https://github.com/Oz-Networks/mirra-sdk/releases/download/desktop-v0.2.163/Mirra_0.2.163_x64-setup.exe",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTdW81VGlmVUpRMFNUcUM1VE5xSEFMZTBmcjh5eEgzRWhxcmFjSTVWNUoxTVpMK1MyYW9KcVRkOUphR2lvNFoxS1FCaHB2bFFMbEh3elBMYWt3RCtWbXpRZlNlQXpOSXdvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NDAyMDE4CWZpbGU6TWlycmFfMC4yLjE2M194NjQtc2V0dXAuZXhlCXZlcnNpb246MC4yLjE2Mwo4OHFWWHRFRWE3UG1KVDZtajFHSVlRamdsTGhqTHZHQ25GS2MwZFZkVDRhc28xdndEZkRKYzNoMW5saU5USkJ5aW83REpvSng0dFFXd1duaXZRTENDZz09Cg=="
+      "url": "https://github.com/Oz-Networks/mirra-sdk/releases/download/desktop-v0.2.164/Mirra.app.tar.gz",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTdW81VGlmVUpRMFlvemFnYzhoUEhyZ0VVQ01KeGVXSDNaTXh1Q1JDT1lYNnVPbTllNnFlOXpHbnJqTThsS2JUZGxZZHpNQWJCVDltMjE3V1ZIaENOaVlhaGtPbnU4MGdjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3NDA1NDE5CWZpbGU6RnVuY3Rpb24uYXBwLnRhci5negplbjdrcG9VSHRDMFpkVUw5eFNEUHc2Z0s3UFNBME1QT3FhOXIzNWlIcTFBdUVSNmtvaTVRNDNZc3AyYUFaNUZPT0JxSmExZjNUYUlzczZIMFZXQWNEdz09Cg=="
     }
   }
 }
