@@ -1,11 +1,11 @@
 {
-  "version": "0.2.161",
-  "notes": "Function Desktop v0.2.161",
-  "pub_date": "2026-12-15T21:23:29.976Z",
+  "version": "0.2.162",
+  "notes": "Function Desktop v0.2.162",
+  "pub_date": "2026-12-16T03:33:23.591Z",
   "platforms": {
     "darwin-aarch64": {
-      "url": "https://github.com/Oz-Networks/mirra-sdk/releases/download/desktop-v0.2.161/Mirra.app.tar.gz",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTdW81VGlmVUpRMFJRd0Z0dnRTbUJOeFRHanU1R0k3OStnRnh0Y2IvMFhGRGRYTTNEY1IyY05kQlI0U1ZmZjdDNW1zdHpTMjM4SzdaenJIZjVlY2c1UVRlUUF1RUJWM0FrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MzY5Nzk2CWZpbGU6RnVuY3Rpb24uYXBwLnRhci5negpwNy9PamJ6SlgwMFkrNXVxUVdFb0pBYTFnYXJaKzNXcURyUCtSOXpKSTFLVXJ6L1Q0aGpxd0RETUMxVnBiTW5BSXZzeXNCRUl0cHBva0ZWWEYycy9Cdz09Cg=="
+      "url": "https://github.com/Oz-Networks/mirra-sdk/releases/download/desktop-v0.2.162/Mirra.app.tar.gz",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTdW81VGlmVUpRMGRvQXNrWFhUTmthc2tuamt4WjdUZ1ZNMzB4NTJocW9ab2Yyb1dvLy90RE5SNW04MzF2MjBzT1Z2T0xLSVltcDVmUWZYQVRwRFZxVjluNkxDOWtYYUFRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MzkxOTkxCWZpbGU6RnVuY3Rpb24uYXBwLnRhci5negpldXNNdkRJK3RpRUFuU3dORFBFZGtKZkJWVDZ6QmxGanI1dlA5NDVpUHdvVzVXaVBQaVh6VWFFdlNDSnJObG9NSXFDMEdPRzZuS2YzSUsrZG1nUFJCQT09Cg=="
     }
   }
 }
