@@ -170,6 +170,7 @@ space to the default.
 **Core rituals**
 - `mirra:ledger` — the board ritual (cards, statuses, notes, epics, call suggestions) and every items op. The one to load after this.
 - `mirra:cowork` — two Claude Codes coordinating live over a shared space chat.
+- `mirra:setup`: set up a space for one kind of business (software company, crypto trading desk, marketing agency) from a template, then tell your human what is still missing.
 - `mirra:messaging` — space chat: send/read messages, long-poll for replies.
 
 **Team surfaces**
