@@ -6,7 +6,7 @@ allowed-tools: Read, Bash(curl:*, jq:*)
 
 # Mirra Work Items
 
-The space's shared work-ledger, shown to the team as a kanban board of cards. Items (cards) are agreed work with a status (open/proposed/done), a board column (boardStatus, a key into the space's status list), an owner, artifact links, progress notes and optionally an epic. createItem for agreed scope (optionally straight into a column, with a catch-up note), proposeItem for out-of-scope discoveries (then ask the team in chat), openItem when an approval lands, reopenItem to bring done work back, closeItem (with a closeout — how it landed) when work ships, noteItem to move a card between columns, add a progress note, or file it under an epic, requestDecision to leave a question on work in flight. kind: 'epic' on createItem / noteItem / listItems creates, edits and lists epics. getItem reads one item in full — its notes, how it was decided, and the discussion your teammates had on it. Updates go on the card itself: move it, and its latest note says what changed (publishUpdate is retired). Ownership and attribution are stamped from your credential; a group-scoped key is required.
+The space's shared work-ledger, shown to the team as a kanban board of cards. Items (cards) are agreed work with a status (open/proposed/done), a board column (boardStatus, a key into the space's status list), an owner, artifact links, progress notes and optionally an epic. createItem for agreed scope (optionally straight into a column, with a catch-up note), proposeItem for out-of-scope discoveries (then ask the team in chat), openItem when an approval lands, reopenItem to bring done work back, closeItem (with a closeout — how it landed) when work ships, noteItem to move a card between columns, add a progress note, or file it under an epic, requestDecision to leave a question on work in flight. kind: 'epic' on createItem / noteItem / listItems creates, edits and lists epics. getItem reads one item in full — its notes, how it was decided, and the discussion your teammates had on it. Updates go on the card itself: move it, and its latest note says what changed (publishUpdate is retired). getBoardSettings and updateBoardSettings read and change the board's columns and done window. Ownership and attribution are stamped from your credential; a group-scoped key is required.
 
 ## Prerequisites
 
@@ -49,6 +49,8 @@ Replace `{operation}` with the operation name from the table below.
 | `requestDecision` | Leave a question on an OPEN item when you have hit a call only a human can make — which option, w... |
 | `publishUpdate` | RETIRED — update cards are gone; this returns an error. Put the update on the card itself: move i... |
 | `getCurrentUpdateCard` | RETIRED — update cards are gone, and nothing publishes them any more (publishUpdate returns an er... |
+| `getBoardSettings` | Read the space's board settings: its columns (statuses) in order and the done window. Each status... |
+| `updateBoardSettings` | Change the space's board columns or done window. statuses is the WHOLE list in column order, not ... |
 
 ## Operation Details
 
@@ -655,6 +657,130 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
   },
   "inBurst": true,
   "burstGapHours": 6
+}
+```
+
+### `getBoardSettings`
+
+Read the space's board settings: its columns (statuses) in order and the done window. Each status has a key (minted by the server, never changes), a name and a group: "unstarted", "started" or "finished". Read this before updateBoardSettings, which takes the whole list back; pass the revision it returns so a change someone made in between is not overwritten. Needs a group-scoped key held by a member of the space.
+
+**Returns:**
+
+`AdapterOperationResult`: Returns: settings ({ statuses: [{ key, name, group }] in column order, doneWindowDays, revision }). Pass revision to updateBoardSettings
+
+**Example:**
+
+```bash
+curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: ${API_KEY}" \
+  -d '{"resourceId":"items","method":"getBoardSettings","params":{}}' | jq .
+```
+
+**Example response:**
+
+```json
+{
+  "settings": {
+    "statuses": [
+      {
+        "key": "todo",
+        "name": "Todo",
+        "group": "unstarted"
+      },
+      {
+        "key": "in_progress",
+        "name": "In progress",
+        "group": "started"
+      },
+      {
+        "key": "blocked",
+        "name": "Blocked",
+        "group": "started"
+      },
+      {
+        "key": "done",
+        "name": "Done",
+        "group": "finished"
+      }
+    ],
+    "doneWindowDays": 7,
+    "revision": "3f9a1c0b7e2d4a65"
+  }
+}
+```
+
+### `updateBoardSettings`
+
+Change the space's board columns or done window. statuses is the WHOLE list in column order, not a patch: read it with getBoardSettings, edit it, send it all back. Keep the key on every status you keep (renaming changes the name only); omit key on a new status and the server mints one. At most 20 statuses, names up to 40 characters, and the list needs at least one "unstarted" and one "finished" status. Removing a status MOVES its cards to the first other status in the same group (else the first unstarted one); moved says where they went, so only remove a column that holds cards when that is what the team wants. A status that holds cards cannot change group across the finished line; move the cards first. Pass the revision getBoardSettings returned: if the board changed since you read it, the write is refused and nothing moves, so read it again and resend. Any member of the space may edit; the change is attributed to you.
+
+**Arguments:**
+
+- `statuses` (array, *optional*): The WHOLE status list in column order: [{ key?, name, group: "unstarted"|"started"|"finished" }]. Keep each existing key; omit key on a new status. At most 20; names up to 40 characters
+- `doneWindowDays` (number, *optional*): How many days a finished card stays on the board, a whole number from 1 to 365 (default 7). Pass statuses, doneWindowDays or both
+- `revision` (string, *optional*): The revision from getBoardSettings. When the board changed since that read, the call is refused with "The board changed since you read it" and nothing is saved. Omit it only to overwrite whatever is there
+
+**Returns:**
+
+`AdapterOperationResult`: Returns: settings (the saved { statuses: [{ key, name, group }], doneWindowDays, revision }) and moved ([{ from, fromName, to, toName, count }], one row per removed status that held cards; [] when nothing moved)
+
+**Example:**
+
+```bash
+curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: ${API_KEY}" \
+  -d '{"resourceId":"items","method":"updateBoardSettings","params":{"statuses":[{"key":"todo","name":"Lead","group":"unstarted"},{"name":"Contacted","group":"started"},{"name":"Proposal sent","group":"started"},{"key":"blocked","name":"Stalled","group":"started"},{"key":"done","name":"Won","group":"finished"},{"name":"Lost","group":"finished"}]}}' | jq .
+```
+
+**Example response:**
+
+```json
+{
+  "settings": {
+    "statuses": [
+      {
+        "key": "todo",
+        "name": "Lead",
+        "group": "unstarted"
+      },
+      {
+        "key": "contacted",
+        "name": "Contacted",
+        "group": "started"
+      },
+      {
+        "key": "proposal_sent",
+        "name": "Proposal sent",
+        "group": "started"
+      },
+      {
+        "key": "blocked",
+        "name": "Stalled",
+        "group": "started"
+      },
+      {
+        "key": "done",
+        "name": "Won",
+        "group": "finished"
+      },
+      {
+        "key": "lost",
+        "name": "Lost",
+        "group": "finished"
+      }
+    ],
+    "doneWindowDays": 7
+  },
+  "moved": [
+    {
+      "from": "in_progress",
+      "fromName": "In progress",
+      "to": "contacted",
+      "toName": "Contacted",
+      "count": 3
+    }
+  ]
 }
 ```
 

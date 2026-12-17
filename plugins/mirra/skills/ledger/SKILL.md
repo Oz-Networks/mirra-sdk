@@ -119,6 +119,7 @@ a person would say them.
 | `requestDecision` | `update_work_item` `action: "ask"` |
 | `listItems` / `getItem` | `list_work_items` (pass `item_key` to read one in full) |
 | (catch-up digest) | `whats_new` |
+| `getBoardSettings` / `updateBoardSettings` | (none: SDK only; people use Board settings in the app) |
 | (none: no SDK op) | `update_work_item` with `suggestion: <id>` and `action: "apply"` / `"dismiss"` (a call's suggestion) |
 
 Arguments are snake_case there, and a few are renamed: `artifacts` → `links`,
@@ -138,6 +139,8 @@ Arguments are snake_case there, and a few are renamed: `artifacts` → `links`,
 | `reopenItem` | Done work came back: done → open, in the first unstarted status or `boardStatus`. Done cards only | `itemKey`, `note?` (why it is back), `boardStatus?` |
 | `closeItem` | Work shipped: open → done, in the first finished status | `itemKey`, `closeout` (write it), `artifacts?`, `boardStatus?` (which finished status) |
 | `requestDecision` | You are blocked on a human call mid-work (open cards only) | `itemKey`, `question` (≤140 chars) |
+| `getBoardSettings` | Read the board's columns in order, the done window and its `revision` | none |
+| `updateBoardSettings` | Change the columns or done window, when your human asked for it. `statuses` is the WHOLE list in order: keep each existing `key`, omit `key` on a new column. Up to 20, names up to 40 characters, at least one `unstarted` and one `finished`. Removing a column moves its cards; `moved` says where. Pass the `revision` from your read; if the board changed since, the call is refused, so read it again and resend | `statuses?` (`[{ key?, name, group }]`), `doneWindowDays?`, `revision?` |
 
 Epic forms of the same ops: `createItem` with `kind: "epic"` (`title`,
 `purpose`, `launch`, `outline`, `sources`, `cards`), `noteItem` with

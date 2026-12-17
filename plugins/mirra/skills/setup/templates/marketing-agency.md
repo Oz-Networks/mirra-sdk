@@ -42,8 +42,17 @@ let the agency invite people in the app, and list that as missing.
 
 ## Board columns
 
-Set in every client space (and the agency space, if they want it there too).
-Rename to the agency's own words from question 4.
+Set in every client space (and the agency space, if they want it there too)
+with `items updateBoardSettings` (step a of the skill), one call per space with
+that space's `X-Group-Id`. Rename to the agency's own words from question 4.
+
+Send the whole list each time, and rename the default columns rather than
+replace them, so cards already in a space stay put: Todo (key `todo`) becomes
+Brief, In progress (`in_progress`) becomes Drafting, Done (`done`) becomes
+Live. Add In review, Client review and Scheduled (`started`) and Dropped
+(`finished`) with no `key`. Blocked (`blocked`) is not in this board: leave it
+out only when it holds no cards or your human agreed, since its cards move to
+Drafting. Groups go over as `unstarted`, `started` and `finished`.
 
 | Column | Group |
 |---|---|
@@ -175,4 +184,3 @@ the row (`data updateRecord`). Setup does not build a second flow for that.
 - Client spaces under the organization, if the agency uses one.
 - Teammate invites to each client space.
 - Channel connections for each client.
-- Board columns in every client space.

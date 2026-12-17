@@ -39,7 +39,10 @@ The default columns already fit. Keep them unless the team asks otherwise.
 | Done | Finished |
 
 Teams with a review step add **In review** (Started) between In progress and
-Blocked.
+Blocked. Set that with `items updateBoardSettings` (step a of the skill): send
+all five, keeping the keys `todo`, `in_progress`, `blocked` and `done` and
+leaving `key` out on In review, with groups `unstarted`, `started` and
+`finished`. With no change to the columns, skip the call.
 
 ## Starter epics
 

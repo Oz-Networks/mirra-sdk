@@ -40,6 +40,15 @@ One space, named for the desk ("Morning desk", or the fund's name).
 | Closed | Finished | Exited. The closeout says the result. |
 | Passed | Finished | Decided against it. The closeout says why. |
 
+Set them with `items updateBoardSettings` (step a of the skill), sending the
+whole list. On a space that still has the default columns, rename rather than
+replace, so any cards already there stay put: Todo (key `todo`) becomes
+Watching, In progress (`in_progress`) becomes In trade, Done (`done`) becomes
+Closed. Add Thesis (`unstarted`) after Watching and Passed (`finished`) at the
+end, with no `key`. Blocked (`blocked`) has no place here: leave it out only
+when it holds no cards or your human agreed, since its cards move to In trade.
+Groups go over as `unstarted`, `started` and `finished`.
+
 A card is one prospective trade, titled for humans: "Buy SOL if it holds 140",
 "Look at the new BONK pair". Its notes hold the thesis, the entry, and the
 exit plan.
@@ -234,4 +243,3 @@ money.
 - Token addresses for the watchlist.
 - pump.fun, if the unofficial endpoint did not answer.
 - A CoinGecko key, if they want faster updates.
-- Board columns, if they skipped Board settings.

@@ -1,6 +1,6 @@
 ---
 name: setup
-description: "Set up a Function space for one kind of business, from the user's own Claude. Learn the business (a few questions, their website, the folders they point at), pick the closest template (software company, crypto trading desk, marketing agency) or blend them, show the plan and get one yes, then fill the space through real SDK operations: board cards and epics with outlines, the brand voice, data collections, dashboards, report pages and flows. Columns are renamed by the user in Board settings. Finish with a plain list of what was set up and what the user still has to supply. Use when the user says set up Function, set up my space, use a template, or configure Function for my business."
+description: "Set up a Function space for one kind of business, from the user's own Claude. Learn the business (a few questions, their website, the folders they point at), pick the closest template (software company, crypto trading desk, marketing agency) or blend them, show the plan and get one yes, then fill the space through real SDK operations: board cards and epics with outlines, the brand voice, data collections, dashboards, report pages and flows, and the board columns. Finish with a plain list of what was set up and what the user still has to supply. Use when the user says set up Function, set up my space, use a template, or configure Function for my business."
 allowed-tools: Read, Write, Bash(curl:*, jq:*), WebFetch
 ---
 
@@ -63,7 +63,8 @@ Never overwrite a space blind. Read all of this before you plan:
 
 | What | Call |
 |---|---|
-| Columns and cards | `items listItems` (`status: "open"`; the result carries `statuses`) |
+| Columns | `items getBoardSettings` (the statuses in order, each with its key, name and group) |
+| Cards | `items listItems` with `limit: 200` and `doneWithinDays: 0` (each card carries its `boardStatus`) |
 | Epics | `items listItems` with `kind: "epic"` |
 | Brand voice | `skills getSkill` with `name: "brand-voice"` (`builtIn: true` means nobody has edited it) |
 | Other procedures | `skills listSkills` |
@@ -82,7 +83,8 @@ Read the template file that fits. Blend when the business is two things (an
 agency that also runs a trading desk takes the marketing agency template plus
 the crypto dashboard). Then write the plan for your human, in plain words:
 
-- the board columns you want them to set;
+- the board columns in order, each with its group, and which current columns
+  you rename, keep or remove (removing a column moves its cards: say where);
 - each epic with its outline lines, and the first cards under it;
 - the brand voice you will write, in two or three lines;
 - each data collection and dashboard, and what fills it;
@@ -101,14 +103,26 @@ write anything. Change the plan if they push back.
 
 ### 4. Apply it, in this order
 
-**a. Columns.** There is no SDK operation for board columns. Your human sets
-them in the app: Home, the gear at the end of the filter bar, Board settings.
-Give them the list in order, each with its group (Not started, Started,
-Finished), and wait for them to say done. Then `items listItems` again to read
-the new column keys. A space allows up to 20 columns, names up to 40
-characters, and needs at least one Not started and one Finished column. If they
-want to skip this step, put cards in the default columns (`todo`,
-`in_progress`, `blocked`, `done`) and list the columns under what is missing.
+**a. Columns.** `items getBoardSettings` first, then `items updateBoardSettings`
+with `statuses` set to the WHOLE list in column order: it replaces the list, it
+does not patch it. Each status is `{ key?, name, group }`, where `group` is
+`unstarted`, `started` or `finished`. Keep the `key` of every current column you
+keep or rename (renaming changes the name only), and leave `key` out on a new
+column so the server mints one. A space allows up to 20 columns, names up to 40
+characters, and needs at least one `unstarted` and one `finished` column.
+Pass the `revision` that `getBoardSettings` returned. If someone changed the
+board after you read it, the call is refused with "The board changed since you
+read it" and nothing moves: read it again, fold your plan into what is there
+now, and resend with the new `revision`.
+
+Removing a column moves its cards to another column in the same group. So keep
+every current column that holds cards (the cards you read in step 2 show which)
+unless the plan says to replace it and your human agreed to that. When a
+column you remove did hold cards, the answer's `moved` says where they went
+(`fromName`, `toName`, `count`): put that in your report. Use the keys in the
+answer's `settings.statuses` for the cards in step h. If the call fails, keep
+the current columns, put the cards in them, and list the columns under what is
+missing with the error.
 
 **b. Brand voice.** `skills getSkill` (`brand-voice`), then fill its sections
 from what you learned and the template's notes: Who reads us, Names, Words,
@@ -194,7 +208,6 @@ to do and where. For example:
 - "I filled everything else, but I have no brand examples for <client>. Put
   two or three posts you liked in a folder and tell me where it is."
 - "Connect Gmail in the app so the inbox flow can run."
-- "Set the board columns in Board settings; I used the default ones for now."
 - "The pump.fun feed is a prototype: it uses an unofficial endpoint that can
   stop working without notice."
 
@@ -245,7 +258,7 @@ arguments.
 | Operation | resourceId | Skill |
 |---|---|---|
 | `getGroups`, `createGroup`, `addMembers` | `mirra-messaging` | `mirra:messaging` |
-| `listItems`, `createItem`, `proposeItem`, `noteItem` | `items` | `mirra:items`, `mirra:ledger` |
+| `listItems`, `createItem`, `proposeItem`, `noteItem`, `getBoardSettings`, `updateBoardSettings` | `items` | `mirra:items`, `mirra:ledger` |
 | `getSkill`, `listSkills`, `updateSkill` | `skills` | `mirra:skills` |
 | `defineCollection`, `listCollections`, `insertRecords`, `queryRecords`, `updateRecord`, `deleteWhere` | `data` | `mirra:data` |
 | `createDashboard`, `listDashboards`, `upsertWidget`, `updateWidgetData`, `updateSlice` | `dashboards` | `mirra:dashboards` |

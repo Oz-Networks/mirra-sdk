@@ -719,6 +719,11 @@ export interface ItemsPublishUpdateArgs {
   itemKeys?: any[]; // Ignored: publishUpdate is retired.
   artifacts?: any[]; // Ignored: publishUpdate is retired.
 }
+export interface ItemsUpdateBoardSettingsArgs {
+  statuses?: any[]; // The WHOLE status list in column order: [{ key?, name, group: "unstarted"|"started"|"finished" }]. Keep each existing key; omit key on a new status. At most 20; names up to 40 characters
+  doneWindowDays?: number; // How many days a finished card stays on the board, a whole number from 1 to 365 (default 7). Pass statuses, doneWindowDays or both
+  revision?: string; // The revision from getBoardSettings. When the board changed since that read, the call is refused with "The board changed since you read it" and nothing is saved. Omit it only to overwrite whatever is there
+}
 
 // Jupiter Adapter Types
 export interface JupiterSwapArgs {
@@ -3867,6 +3872,19 @@ export interface ItemsCurrentCardData {
 }
 
 export type ItemsGetCurrentUpdateCardResult = AdapterResultBase<ItemsCurrentCardData>;
+
+export interface ItemsGetBoardSettingsData {
+  settings: any; // The board settings: { statuses: [{ key, name, group: 'unstarted'|'started'|'finished' }] in column order, doneWindowDays, revision }. Pass revision to updateBoardSettings so a change made in between is refused rather than overwritten
+}
+
+export type ItemsGetBoardSettingsResult = AdapterResultBase<ItemsGetBoardSettingsData>;
+
+export interface ItemsUpdateBoardSettingsData {
+  settings: any; // The saved settings: { statuses: [{ key, name, group }] in column order, doneWindowDays, revision }. New statuses carry their minted keys
+  moved: any; // Cards moved off removed statuses: [{ from, fromName, to, toName, count }]. Empty when nothing moved
+}
+
+export type ItemsUpdateBoardSettingsResult = AdapterResultBase<ItemsUpdateBoardSettingsData>;
 
 // Jupiter Response Types
 export interface JupiterSwapData {
@@ -9757,6 +9775,33 @@ function createItemsAdapter(sdk: MirraSDK) {
       return sdk.resources.callDirect({
         resourceId: 'items',
         method: 'getCurrentUpdateCard',
+        params: args || {}
+      });
+    },
+
+    /**
+     * Read the space's board settings: its columns (statuses) in order and the done window. Each status has a key (minted by the server, never changes), a name and a group: "unstarted", "started" or "finished". Read this before updateBoardSettings, which takes the whole list back; pass the revision it returns so a change someone made in between is not overwritten. Needs a group-scoped key held by a member of the space.
+     * @returns Promise<ItemsGetBoardSettingsData> Typed flat response with IDE autocomplete
+     */
+    getBoardSettings: async (args?: {}): Promise<ItemsGetBoardSettingsData> => {
+      return sdk.resources.callDirect({
+        resourceId: 'items',
+        method: 'getBoardSettings',
+        params: args || {}
+      });
+    },
+
+    /**
+     * Change the space's board columns or done window. statuses is the WHOLE list in column order, not a patch: read it with getBoardSettings, edit it, send it all back. Keep the key on every status you keep (renaming changes the name only); omit key on a new status and the server mints one. At most 20 statuses, names up to 40 characters, and the list needs at least one "unstarted" and one "finished" status. Removing a status MOVES its cards to the first other status in the same group (else the first unstarted one); moved says where they went, so only remove a column that holds cards when that is what the team wants. A status that holds cards cannot change group across the finished line; move the cards first. Pass the revision getBoardSettings returned: if the board changed since you read it, the write is refused and nothing moves, so read it again and resend. Any member of the space may edit; the change is attributed to you.
+     * @param args.statuses - The WHOLE status list in column order: [{ key?, name, group: "unstarted"|"started"|"finished" }]. Keep each existing key; omit key on a new status. At most 20; names up to 40 characters (optional)
+     * @param args.doneWindowDays - How many days a finished card stays on the board, a whole number from 1 to 365 (default 7). Pass statuses, doneWindowDays or both (optional)
+     * @param args.revision - The revision from getBoardSettings. When the board changed since that read, the call is refused with "The board changed since you read it" and nothing is saved. Omit it only to overwrite whatever is there (optional)
+     * @returns Promise<ItemsUpdateBoardSettingsData> Typed flat response with IDE autocomplete
+     */
+    updateBoardSettings: async (args: ItemsUpdateBoardSettingsArgs): Promise<ItemsUpdateBoardSettingsData> => {
+      return sdk.resources.callDirect({
+        resourceId: 'items',
+        method: 'updateBoardSettings',
         params: args || {}
       });
     }
