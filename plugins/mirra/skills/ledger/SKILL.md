@@ -12,6 +12,9 @@ optionally an **Epic**. The default statuses are **Todo**, **In progress**,
 **Blocked** and **Done**; a space can rename, add or reorder its own. Everyone's
 Home shows the board, on desktop and on phones.
 
+In conversation with people, call epics "projects": the app shows them as
+Projects. The API name stays epic (`kind: "epic"`, `epic`, `epicKey`).
+
 You keep your human's cards current, so the board shows what they are doing
 without anyone asking. People also move cards, file them under epics and decide
 proposals in the app, so read the board before you assume where a card stands.
@@ -304,7 +307,7 @@ file them.
 
 **Offer, then wait for the answer.** When several related cards turn up in one
 session (three cards that are all parts of one migration, say), ask your human:
-"These look like one piece of work: want me to group them as an epic?" Never
+"These look like one piece of work: want me to group them as a project?" Never
 create an epic without asking, and never create one because a call or a plan
 mentions a big project.
 
@@ -314,7 +317,7 @@ launch is decided. Propose it; don't ask an open question. From the plan, draft
 the name a customer would call this and one line on what it does for them, and
 offer both with the epic:
 
-> "These look like one piece of work: want me to group them as an epic? I'd
+> "These look like one piece of work: want me to group them as a project? I'd
 > launch it as **Channels**: 'Post your team's updates where your customers
 > already are.' Or is this internal, with nothing to announce?"
 

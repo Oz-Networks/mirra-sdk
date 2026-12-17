@@ -68,7 +68,7 @@ Create an open work item — work the team has already agreed should happen (dec
 - `epic` (string, *optional*): An epicKey to file the card under (listItems with kind "epic" lists them)
 - `replaces` (string, *optional*): The itemKey of a CLOSED item this card continues — the card view shows that item's notes and links as earlier history
 - `note` (string, *optional*): The first note on the card. When the work was under way before anyone tracked it, write the catch-up note here: what was decided, what is finished, what is left
-- `kind` (string, *optional*): "card" (default) or "epic". An epic groups related cards: only create one after your human said yes to it. With "epic", pass title, purpose, launch, outline, sources and cards
+- `kind` (string, *optional*): "card" (default) or "epic". An epic groups related cards: only create one after your human said yes to it. The app shows an epic as a Project, so call it a project when you talk to people. With "epic", pass title, purpose, launch, outline, sources and cards
 - `purpose` (string, *optional*): kind "epic": one line saying what the epic is for (max 280 chars)
 - `outline` (array, *optional*): kind "epic": the parts of the work, [{ text, itemKey? }] — set itemKey on a line once a card exists for it, so it does not count twice in progress (max 50 lines)
 - `sources` (array, *optional*): kind "epic": the plan, spec or doc the outline came from — paths or URLs (max 20)

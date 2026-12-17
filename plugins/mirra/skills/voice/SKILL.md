@@ -44,8 +44,8 @@ Replace `{operation}` with the operation name from the table below.
 | `getCallSummary` | Get a human-readable formatted transcript summary for a voice call. Returns speaker-attributed te... |
 | `searchTranscripts` | Full-text search across transcript segments. Searches the text content of all transcripts the use... |
 | `getActiveCall` | Check if there is an active (in-progress) voice call in a specific chat or group. Returns call de... |
-| `getCalendar` | Read the user's Mirra calendar: upcoming scheduled meetings (recurring series expanded into concr... |
-| `scheduleMeeting` | Schedule a Mirra meeting ahead of time (Google Meet style). Returns a stable share link immediate... |
+| `getCalendar` | Read the user's calendar in the app: upcoming scheduled meetings (recurring series expanded into ... |
+| `scheduleMeeting` | Schedule a meeting in the app ahead of time (Google Meet style). Returns a stable share link imme... |
 | `cancelScheduledMeeting` | Cancel a scheduled meeting series (host only). Cancels every future occurrence. Use getCalendar f... |
 | `createCalendarEvent` | Create a native calendar event (a plain entry: title, time, optional repeat and notes; no call at... |
 | `updateCalendarEvent` | Update a native calendar event the user owns. Only pass the fields being changed. Use getCalendar... |
@@ -159,7 +159,7 @@ Get transcript segments for a voice call. Each segment contains the speaker, tex
 **Arguments:**
 
 - `callId` (string, **required**): The agoraCallId or MongoDB _id of the call.
-- `mirraTriggeredOnly` (boolean, *optional*): If true, return only segments where a Mirra voice command was detected. Default: false.
+- `mirraTriggeredOnly` (boolean, *optional*): If true, return only segments where a voice command to the assistant was detected. Default: false.
 - `limit` (number, *optional*): Maximum segments to return (default: 50, max: 200).
 - `offset` (number, *optional*): Number of segments to skip for pagination (default: 0).
 
@@ -321,7 +321,7 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
 
 ### `getCalendar`
 
-Read the user's Mirra calendar: upcoming scheduled meetings (recurring series expanded into concrete instances), past calls, and native calendar events, date-sorted. Use this to answer "what does my week look like", find free time, or locate a specific meeting before changing it.
+Read the user's calendar in the app: upcoming scheduled meetings (recurring series expanded into concrete instances), past calls, and native calendar events, date-sorted. Use this to answer "what does my week look like", find free time, or locate a specific meeting before changing it.
 
 **Arguments:**
 
@@ -377,11 +377,11 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
 
 ### `scheduleMeeting`
 
-Schedule a Mirra meeting ahead of time (Google Meet style). Returns a stable share link immediately; reminders fire automatically (an early reminder reminderMinutes before, default 10, plus one at start). Supports recurrence. The meeting appears on the calendar and in the space.
+Schedule a meeting in the app ahead of time (Google Meet style). Returns a stable share link immediately; reminders fire automatically (an early reminder reminderMinutes before, default 10, plus one at start). Supports recurrence. The meeting appears on the calendar and in the space.
 
 **Arguments:**
 
-- `title` (string, *optional*): Meeting title. Defaults to "Mirra Meeting".
+- `title` (string, *optional*): Meeting title. Defaults to "Meeting".
 - `groupId` (string, *optional*): Space to attach the meeting to. Omit for a personal meeting.
 - `startAt` (string, **required**): First occurrence, ISO date, must be in the future.
 - `durationMinutes` (number, *optional*): Length in minutes, 15 to 480. Default 30.

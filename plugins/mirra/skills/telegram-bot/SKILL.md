@@ -80,7 +80,7 @@ Send a text message to a Telegram chat via bot
 curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
   -H "Content-Type: application/json" \
   -H "x-api-key: ${API_KEY}" \
-  -d '{"resourceId":"telegramBot","method":"sendMessage","params":{"botUsername":"my_bot","chatId":"123456789","text":"Hello from Mirra!"}}' | jq .
+  -d '{"resourceId":"telegramBot","method":"sendMessage","params":{"botUsername":"my_bot","chatId":"123456789","text":"Hello from the team!"}}' | jq .
 ```
 
 **Example response:**
@@ -89,7 +89,7 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
 {
   "messageId": 42,
   "chatId": "123456789",
-  "text": "Hello from Mirra!"
+  "text": "Hello from the team!"
 }
 ```
 

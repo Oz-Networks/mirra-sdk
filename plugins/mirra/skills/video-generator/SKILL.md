@@ -121,7 +121,7 @@ Start rendering a video using a template and input props. Returns immediately wi
 curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
   -H "Content-Type: application/json" \
   -H "x-api-key: ${API_KEY}" \
-  -d '{"resourceId":"video-generator","method":"renderVideo","params":{"templateId":"social-clip","inputProps":{"title":"Welcome to Mirra","subtitle":"Your AI-powered workspace","backgroundImage":"https://cdn.mirra.app/users/abc/files/hero.png"}}}' | jq .
+  -d '{"resourceId":"video-generator","method":"renderVideo","params":{"templateId":"social-clip","inputProps":{"title":"Welcome aboard","subtitle":"Your AI-powered workspace","backgroundImage":"https://cdn.mirra.app/users/abc/files/hero.png"}}}' | jq .
 ```
 
 **Example response:**

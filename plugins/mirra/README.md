@@ -68,7 +68,7 @@ claimed that name.
 | Skill | Adapter | Operations | Auth Required |
 |-------|---------|------------|---------------|
 | [`/mirra:google-gmail`](./skills/google-gmail/) | Gmail | 10 | Yes (OAuth) |
-| [`/mirra:messaging`](./skills/messaging/) | Mirra Messaging | 13 | No |
+| [`/mirra:messaging`](./skills/messaging/) | Messaging | 13 | No |
 | [`/mirra:telegram-bot`](./skills/telegram-bot/) | Telegram Bot | 15 | Yes (OAuth) |
 
 ### Productivity

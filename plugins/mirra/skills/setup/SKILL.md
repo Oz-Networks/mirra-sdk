@@ -85,7 +85,8 @@ the crypto dashboard). Then write the plan for your human, in plain words:
 
 - the board columns in order, each with its group, and which current columns
   you rename, keep or remove (removing a column moves its cards: say where);
-- each epic with its outline lines, and the first cards under it;
+- each project (an epic in the API) with its outline lines, and the first
+  cards under it;
 - the brand voice you will write, in two or three lines;
 - each data collection and dashboard, and what fills it;
 - each flow, how often it runs, and what it does;
@@ -97,7 +98,7 @@ the crypto dashboard). Then write the plan for your human, in plain words:
 Use their words, their product names and their people. A template's example
 names are placeholders: never leave one in the space.
 
-Show the plan and ask for **one yes for the whole plan**. Epics, flows and the
+Show the plan and ask for **one yes for the whole plan**. Projects, flows and the
 brand voice change what the whole team sees, so you need that yes before you
 write anything. Change the plan if they push back.
 
@@ -198,7 +199,7 @@ should know.
 End with two plain lists. Nothing else in the message matters as much.
 
 **Set up:** one line per thing, with its name as it appears in the app:
-"Board columns: Watching, Thesis, In trade, Closed, Passed", "Epic: Launch the
+"Board columns: Watching, Thesis, In trade, Closed, Passed", "Project: Launch the
 spring menu, 4 outline lines, 2 cards", "Dashboard: Today's market, on Home",
 "Flow: Trending tokens, every 30 minutes".
 
@@ -244,11 +245,13 @@ Then offer to fill each gap as soon as they hand you the file or the answer.
   teammates or publishes a page publicly. Pages stay `private`.
 - **Real data only.** Seed from what you read or fetched. An empty widget that
   says it is empty beats a made-up number.
-- **Name things for humans.** Card and epic titles are plain sentences a
+- **Name things for humans.** Card and project titles are plain sentences a
   teammate would say out loud. No ticket keys, no jargon, no dashes as
   punctuation.
-- **Call an epic an Epic.** That is its name in the app today. Board columns
-  can be renamed. Epics keep the name Epic.
+- **Call an epic a project when you talk to people.** The app shows epics as
+  Projects, so say "project" in the plan, in questions and in your report. The
+  API keeps the name: `kind: "epic"`, `epic`, `epicKey`. Board columns can be
+  renamed; the Project name is fixed.
 
 ## Operations this skill uses
 

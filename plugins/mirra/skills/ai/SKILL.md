@@ -126,7 +126,7 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
 
 ### `computerUse`
 
-Proxy for the Anthropic Computer Use API. Forwards requests to Anthropic's Messages API with computer use beta headers and returns the raw response. You handle the tool execution loop (screenshots, clicks, typing) on your side — Mirra handles auth and billing.
+Proxy for the Anthropic Computer Use API. Forwards requests to Anthropic's Messages API with computer use beta headers and returns the raw response. You handle the tool execution loop (screenshots, clicks, typing) on your side — the server handles auth and billing.
 
 **Arguments:**
 

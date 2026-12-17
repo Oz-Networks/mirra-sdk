@@ -70,7 +70,7 @@ Send a text message to a Telegram chat or user. Supports both chat IDs and usern
 curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
   -H "Content-Type: application/json" \
   -H "x-api-key: ${API_KEY}" \
-  -d '{"resourceId":"telegram","method":"sendMessage","params":{"chatId":"123456789","text":"Hello from Mirra!"}}' | jq .
+  -d '{"resourceId":"telegram","method":"sendMessage","params":{"chatId":"123456789","text":"Hello from the team!"}}' | jq .
 ```
 
 **Example response:**
@@ -79,7 +79,7 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
 {
   "messageId": 12345,
   "chatId": "123456789",
-  "text": "Hello from Mirra!",
+  "text": "Hello from the team!",
   "sentAt": "2024-01-15T10:30:00.000Z"
 }
 ```

@@ -46,20 +46,20 @@ Replace `{operation}` with the operation name from the table below.
 | `listFiles` | List files in a directory of the linked repo (repo-wide). Pass recursive: true to walk the whole ... |
 | `writeFile` | Create or update a single file in the group's repo. Writes are CONFINED to the group's basePath (... |
 | `commitFiles` | Commit multiple files atomically in ONE commit (Git Data API). Same basePath confinement as write... |
-| `deleteFile` | Delete a file from the group's repo. Confined to basePath — only Mirra-managed files can be delet... |
+| `deleteFile` | Delete a file from the group's repo. Confined to basePath — only Function-managed files can be de... |
 | `getRecentCommits` | List recent commits on the default branch (repo-wide), optionally filtered to a path. Answers "wh... |
 
 ## Operation Details
 
 ### `linkRepo`
 
-Link a GitHub repository to this group (group admin only). The repo becomes the group's shared ground truth: Mirra auto-commits call notes and decisions under basePath (default ".mirra/") and injects promptFiles (default ".mirra/CONTEXT.md") into the group's AI context. Requires the Mirra GitHub App to be installed on the repo's owner — if it isn't, this returns linked: false with an installUrl to complete installation first (the URL expires in ~30 minutes; re-call linkRepo after installing). On success, seeds an opinionated scaffold (README, CONTEXT.md, calls/, decisions/, chats/) and appends a "Mirra shared context" section to the repo's root CLAUDE.md so every teammate's Claude Code learns the conventions.
+Link a GitHub repository to this group (group admin only). The repo becomes the group's shared ground truth: Function auto-commits call notes and decisions under basePath (default ".mirra/") and injects promptFiles (default ".mirra/CONTEXT.md") into the group's AI context. Requires the GitHub App to be installed on the repo's owner — if it isn't, this returns linked: false with an installUrl to complete installation first (the URL expires in ~30 minutes; re-call linkRepo after installing). On success, seeds an opinionated scaffold (README, CONTEXT.md, calls/, decisions/, chats/) and appends a "Function shared context" section to the repo's root CLAUDE.md so every teammate's Claude Code learns the conventions.
 
 **Arguments:**
 
 - `owner` (string, **required**): Repository owner (org or user), e.g. "acme"
 - `repo` (string, **required**): Repository name, e.g. "app"
-- `basePath` (string, *optional*): Directory all Mirra writes are confined to (default ".mirra"). No leading slash, no "..".
+- `basePath` (string, *optional*): Directory all Function writes are confined to (default ".mirra"). No leading slash, no "..".
 - `promptFiles` (array, *optional*): Repo paths injected into the group's system prompt (default ["{basePath}/CONTEXT.md"], max 5)
 
 **Returns:**
@@ -352,7 +352,7 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
 
 ### `deleteFile`
 
-Delete a file from the group's repo. Confined to basePath — only Mirra-managed files can be deleted, never the team's code. Requires user confirmation (risky operation).
+Delete a file from the group's repo. Confined to basePath — only Function-managed files can be deleted, never the team's code. Requires user confirmation (risky operation).
 
 **Arguments:**
 

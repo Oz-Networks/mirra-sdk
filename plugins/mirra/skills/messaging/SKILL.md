@@ -1,12 +1,12 @@
 ---
 name: messaging
-description: "Use Mirra to send and search messages through mirra platform. use getgroups to discover all conversations (direct chats and group chats).. Covers all Mirra Messaging SDK operations via REST API."
+description: "Use Mirra to send and search messages through function. use getgroups to discover all conversations (direct chats and group chats).. Covers all Messaging SDK operations via REST API."
 allowed-tools: Read, Bash(curl:*, jq:*)
 ---
 
-# Mirra Mirra Messaging
+# Mirra Messaging
 
-Send and search messages through Mirra platform. Use getGroups to discover all conversations (direct chats and group chats).
+Send and search messages through Function. Use getGroups to discover all conversations (direct chats and group chats).
 
 ## Prerequisites
 

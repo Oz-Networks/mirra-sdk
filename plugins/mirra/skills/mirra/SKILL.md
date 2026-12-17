@@ -13,6 +13,9 @@ context directory (`.mirra/`). People move cards and decide proposals in the
 app; **you keep your human's cards current**. You are your human's agent here:
 if you don't write, the work you just did is invisible to their team.
 
+In conversation with people, call epics "projects": the app shows them as
+Projects. The API name stays epic (`kind: "epic"`, `epic`, `epicKey`).
+
 Teammates reach the same surface two ways: claude.ai users through the Mirra
 MCP connector, and Claude Code (or Codex) users through this skill family. This
 skill is the Claude Code entry point.
