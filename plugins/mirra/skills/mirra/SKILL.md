@@ -65,8 +65,9 @@ works only at its connector URL: the SDK refuses it, so never use one as
 | You are blocked mid-work on a call only a human can make | `requestDecision` on the open card — one question, ≤140 chars. Then **carry on with something else and stop waiting**: the answer is a next-session pickup, never a poll | `mirra:ledger` |
 | You ship something | Move the card to Done with a closeout (`closeItem`): what shipped and where, plus the artifacts the work produced (PR, deploy, doc) | `mirra:ledger` |
 | Several related cards turn up in one session | **Offer** your human an epic. Only on a yes: create it with a one-line purpose, the cards filed, and an outline citing the plan or doc. Never create one without asking | `mirra:ledger` |
+| An epic launches | Load the team's `launch-areas` procedure and give the epic its areas (sales, website, social, email, support, …). Each area is done by a card filed with `area`, or skipped with your human's reason; the epic closes when all are settled | `mirra:ledger` |
 | The catch-up lists call suggestions for work you are doing | Apply or dismiss each one with `update_work_item` (`suggestion: <id>`, `action: 'apply'` or `'dismiss'`), and tell your human which you did. Never recreate one by hand with `createItem` / `track_work_item`: the suggestion stays pending and a teammate can apply it again, making a duplicate. SDK only (no MCP): ask your human to apply it on the call's recap screen | `mirra:ledger` |
-| You are about to write something a customer will read (an epic's launch name, pitch or post, release notes, site copy) | Load the team's `brand-voice` procedure with `getSkill` and write to it. When your human corrects your wording, offer to save the rule into it — see **The brand voice** below | this skill |
+| You are about to write something a customer will read (an epic's launch name or pitch, a launch area's post, email or page, release notes, site copy) | Load the team's `brand-voice` procedure with `getSkill` and write to it. When your human corrects your wording, offer to save the rule into it — see **The brand voice** below | this skill |
 | Your human asks for something the team has a written procedure for | Load it and follow it instead of improvising — see **Team procedures** below | this skill |
 | You build something worth reacting to — a prototype, mockup, draft, or two options | Publish it as a page and attach it to the card with `noteItem`, then say so in chat. Teammates pin comments straight onto the page | `mirra:ledger`, `mirra:pages` |
 | Comments land on a page you published | Read them with `listFeedback`, make the changes, then `resolveFeedback` each one | `mirra:pages` |
@@ -140,8 +141,9 @@ Writing one here is writing it for everyone.
 
 ### The brand voice
 
-Every space has one procedure before anyone writes any: **`brand-voice`**, how
-the team speaks in public. It holds the names customers see, the words to use
+Every space has two procedures before anyone writes any. **`launch-areas`**
+lists what a launch produces and where each piece goes (→ `mirra:ledger`,
+*Launch areas*). **`brand-voice`** is how the team speaks in public. It holds the names customers see, the words to use
 and avoid, the tone, how a post is built, and approved posts to match. Load it
 with `getSkill` (`{ "name": "brand-voice" }`) before you write anything a
 customer will read.

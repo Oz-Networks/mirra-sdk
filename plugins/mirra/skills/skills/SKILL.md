@@ -48,7 +48,7 @@ Replace `{operation}` with the operation name from the table below.
 
 ### `listSkills`
 
-List the procedures available here as a menu — one trigger line each, no bodies. If this space belongs to an organization, the organization's procedures are included and the space's own override them by name. An entry marked builtIn is a default nobody here has edited yet (brand-voice, how the team speaks in public); it reads like any other. Call this once per session; load a body with getSkill only when a description matches what you are about to do.
+List the procedures available here as a menu — one trigger line each, no bodies. If this space belongs to an organization, the organization's procedures are included and the space's own override them by name. An entry marked builtIn is a default nobody here has edited yet (brand-voice, how the team speaks in public; launch-areas, what a launch produces); it reads like any other. Call this once per session; load a body with getSkill only when a description matches what you are about to do.
 
 **Returns:**
 

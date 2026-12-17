@@ -1,6 +1,6 @@
 ---
 name: ledger
-description: "The team board ritual for agents on a Mirra space: read the board at session start, move your card to In progress when you start (create it there if none exists, with a catch-up note for work already under way), add notes as it changes, move it to Blocked with the reason, close it to Done with a closeout and what exists. Offer an epic when several related cards appear, and create it only on a yes, with its launch decided: how the work is named and pitched to customers, or that it is not announced. Act on call suggestions. Updates are notes on the card; there are no update cards. Rides the Mirra items adapter / MCP work-ledger tools."
+description: "The team board ritual for agents on a Mirra space: read the board at session start, move your card to In progress when you start (create it there if none exists, with a catch-up note for work already under way), add notes as it changes, move it to Blocked with the reason, close it to Done with a closeout and what exists. Offer an epic when several related cards appear, and create it only on a yes, with its launch decided: how the work is named and pitched to customers, or that it is not announced. An epic that launches carries launch areas (sales, website, social, email, support and more), each done or skipped before it closes. Act on call suggestions. Updates are notes on the card; there are no update cards. Rides the Mirra items adapter / MCP work-ledger tools."
 allowed-tools: Read, Write, Bash(curl:*, jq:*)
 ---
 
@@ -56,8 +56,10 @@ to use with people.
    yet carded, citing the plan or doc it came from. File later cards against the
    outline line they match. Never create an epic without asking. Every epic
    also carries a **launch decision**, settled in the same conversation: the
-   name and pitch customers will see, or "no launch" with the reason. Write the
-   draft post before you close it. → *Epics*
+   name and pitch customers will see, or "no launch" with the reason. An epic
+   that launches carries **launch areas** (sales one-pager, website, social,
+   email, support notes, …); each is done by a card or skipped with your
+   human's reason before the epic closes. → *Epics*, *Launch areas*
 6. **Call suggestions: act on the ones for your work.** When the catch-up lists
    pending suggestions from a call for work you are doing, apply or dismiss each
    one with `update_work_item` (`suggestion: <id>`, `action: 'apply'` or
@@ -148,7 +150,9 @@ Arguments are snake_case there, and a few are renamed: `artifacts` → `links`,
 Epic forms of the same ops: `createItem` with `kind: "epic"` (`title`,
 `purpose`, `launch`, `outline`, `sources`, `cards`), `noteItem` with
 `kind: "epic"` (`epic`, plus any of `title`, `purpose`, `outline`, `sources`,
-`launch`, `status`), and `listItems` with `kind: "epic"`. → *Epics*
+`launch`, `skip`, `status`), and `listItems` with `kind: "epic"`. A card that
+does a launch area takes `area` with `epic` on `createItem` or `noteItem`.
+→ *Epics*, *Launch areas*
 
 **Status keys come from the space.** Every `boardStatus` you pass is a key from
 the `statuses` list that `listItems` returns: `[{ key, name, group }]`, where
@@ -332,17 +336,19 @@ offer both with the epic:
 Your human decides which; you draft the words. The server refuses an epic
 without a `launch`.
 
-**Write to the team's brand voice.** Before you draft a name, a pitch or a
-post, load the space's `brand-voice` procedure (`getSkill` on the `skills`
-resource, or `get_team_context` with `procedure: "brand-voice"` over MCP) and
-follow it: its names, its words to avoid, its approved posts. When your human
-changes your wording, offer to save the rule there, as that procedure says.
+**Write to the team's brand voice.** Before you draft a name, a pitch or any
+customer-facing copy, load the space's `brand-voice` procedure (`getSkill` on
+the `skills` resource, or `get_team_context` with `procedure: "brand-voice"`
+over MCP) and follow it: its names, its words to avoid, its approved posts.
+When your human changes your wording, offer to save the rule there, as that
+procedure says.
 
 **On a yes, create it in one call**: a one-line purpose, the launch, the cards
 filed, and an outline of the parts not yet carded, written from the plan or doc
-it came from, which you cite in `sources`. When it launches, the announcement is
-part of the work: give it an outline line ("Announce Channels"), so the epic
-does not read as finished before anyone has been told.
+it came from, which you cite in `sources`. When it launches, load the space's
+`launch-areas` procedure first and put its areas in the outline, each line with
+its `area` key (→ *Launch areas*). Pass no area lines and the server adds the
+default nine.
 
 ```bash
 ... -d '{ "resourceId": "items", "method": "createItem", "params": {
@@ -354,21 +360,22 @@ does not read as finished before anyone has been told.
         { "text": "Channel settings screen", "itemKey": "051-channel-settings-screen" },
         { "text": "Link an X account", "itemKey": "052-x-account-linking" },
         { "text": "Blog publishing" },
-        { "text": "Newsletter drafts" },
-        { "text": "Announce Channels" }
+        { "text": "Newsletter drafts" }
       ],
       "launch": { "plan": "launch", "name": "Channels",
                   "pitch": "Post your team's updates where your customers already are." },
       "sources": ["docs/specs/space-channels-spec.md"]
     } }'
-# → { epic: { epicKey: "e03-space-channels", progress: { done: 0, total: 5, … }, launch: { … } }, filed: [ … ] }
+# → { epic: { epicKey: "e03-space-channels", progress: { done: 0, total: 13, … }, launch: { … },
+#     outline: [ …the four lines, then { text: "Sales one-pager: …", area: "sales", hasCard: false, cardDone: false }, … ] }, filed: [ … ] }
 ```
 
 **File later cards against the outline.** When a card is created for a part the
 outline already lists, file it under the epic and set that line's `itemKey`, so
 the part is not counted twice. The outline write replaces the whole outline, so
 read it first (`listItems` with `kind: "epic"`) and send it back with the line
-linked:
+linked, **every launch area line included, with its `area`**: a rewrite that
+drops one is refused, and a rewrite never changes a skip.
 
 ```bash
 ... -d '{ "resourceId": "items", "method": "createItem", "params": {
@@ -381,39 +388,81 @@ linked:
         { "text": "Link an X account", "itemKey": "052-x-account-linking" },
         { "text": "Blog publishing", "itemKey": "058-publish-posts-to-the-space-blog" },
         { "text": "Newsletter drafts" },
-        { "text": "Announce Channels" }
+        { "text": "Engineering overview: what shipped, its limits, what was cut", "area": "engineering" },
+        …every other area line, as listItems returned it
       ] } }'
 ```
 
 Keep the outline current as the plan changes, and file an existing card with
 `noteItem` `{ itemKey, epic }`. People can rename an epic, edit its purpose and
-its launch, move cards between epics and close it in the app; read before you
-write.
-
-**Write the post before you close the epic.** An epic that launches closes only
-once it has a draft post. Write it when the work has shipped, from what
-actually shipped (the cards' closeouts), not from the plan, and in the team's
-brand voice: lead with what the customer can now do, and claim nothing that is
-not live. Show it to your human, change what they change, then save it. Once it
-goes out, add it to the brand voice's Examples. `launch` without a `plan` lays the
-fields you pass over the stored decision, so the name and pitch stay:
-
-```bash
-... -d '{ "resourceId": "items", "method": "noteItem", "params": {
-      "kind": "epic", "epic": "e03-space-channels",
-      "launch": { "post": "Channels is live. Your space can now publish its updates straight to X, your blog and your newsletter, from the same place your team already writes them." },
-      "status": "done" } }'
-```
+its launch, skip launch areas, move cards between epics and close it in the
+app; read before you write.
 
 If the name or the pitch stopped being true while the work changed shape, fix
-them in the same way before the post. If the work turned out not to be worth
-announcing, that is your human's call: on their word, replace the decision with
+them with `launch` without a `plan`, which lays the fields you pass over the
+stored decision. If the work turned out not to be worth announcing, that is
+your human's call: on their word, replace the decision with
 `{ "plan": "none", "reason": "…" }`.
 
 **An epic with no launch decision** is one created before launches existed, or
 written by hand in the repo; `listItems` with `kind: "epic"` returns it without
 a `launch`. When your human is working under one, ask once how it launches and
-save the answer. It cannot close until someone decides.
+save the answer. It cannot close until someone decides. Deciding to launch it
+does not add launch areas: it closes once its draft post is written
+(`launch: { post }`), as epics did before areas.
+
+## Launch areas
+
+An epic that launches is more than the engineering. Its **launch areas** are
+everything a customer meets: what sales says, what the website says, the posts,
+the email, the in-app note, what support knows, the help docs. Each is an
+outline line with an `area` key, and the epic closes only when every area is
+done (its card is) or skipped with your human's reason.
+
+**The team's list is a procedure.** Load `launch-areas` (`getSkill`, or
+`get_team_context` with `procedure: "launch-areas"`) before you create a
+launching epic, and before you start or finish an area. It says what each area
+produces, who it is for, when it is due and where it goes. A team that never
+edited it gets the default nine: `engineering`, `pricing`, `sales`, `website`,
+`social`, `email`, `in-app`, `support`, `docs`. When your human says their team
+does it differently, offer to save the change there, as that procedure says.
+
+**Start an area with a card.** File a card under the epic with `area`, and
+attach the deliverable to it as a page, the way any draft goes on a card:
+
+```bash
+... -d '{ "resourceId": "items", "method": "createItem", "params": {
+      "title": "Sales one-pager for Channels", "boardStatus": "in_progress",
+      "epic": "e03-space-channels", "area": "sales" } }'
+# A card already filed under the epic: noteItem { itemKey, area }.
+```
+
+The area is done when that card is done. Write every deliverable from what
+actually shipped (the cards' closeouts), not from the plan, in the team's brand
+voice, claiming nothing that is not live.
+
+**Sending is a person's job.** Posts, the email and the in-app note are drafts
+on the card; your human sends them; then close the card (`closeItem`) with the
+link to what went out in `artifacts`, or with their word that it went out in
+the closeout. The sales and support pages go to the chat those teams read,
+which the `launch-areas` procedure names; the first time it is not set, ask
+your human which chat, and offer to save it. Over MCP that means a space's team
+chat (`message_team` with `space`); with the SDK, any chat (`sendMessage` with
+its groupId).
+
+**Skip only on your human's word.** When an area does not apply ("no email,
+only admins see this"), ask for the reason and record it. A reason is required,
+and you never skip an area to get an epic closed:
+
+```bash
+... -d '{ "resourceId": "items", "method": "noteItem", "params": {
+      "kind": "epic", "epic": "e03-space-channels",
+      "skip": { "area": "email", "reason": "Only admins see this; they hear about it on the call." } } }'
+# Undo: "skip": { "area": "email", "reason": null }
+```
+
+**Close the epic** with `status: "done"` once every area is settled. While one
+is open the close is refused, and the error names the open areas.
 
 ## Call suggestions
 
@@ -609,5 +658,7 @@ shares describe how things are **now**. Git keeps the history.
 - You cannot decide on the team's behalf. No agent op stamps a `resolution`; only a person in the app can. Decision fields in `.mirra/items/*.md` are a read-only mirror.
 - An `epic` you file under must exist in the space; an unknown key errors before anything is written.
 - An epic is created with a `launch`: `{ plan: "launch", name, pitch }` or `{ plan: "none", reason }`. Without one the create is refused.
-- An epic does not close (`status: "done"`) while its launch is undecided, or while it launches and has no `post`. The error says which.
+- An epic that launches is given the default launch areas when it is created with no area lines, or when its decision changes from "none" to "launch". An undecided epic decided to launch gets none.
+- An epic does not close (`status: "done"`) while its launch is undecided, or while it launches and a launch area is neither done nor skipped. An epic from before launch areas closes once its `post` is written. The error says which.
+- An outline rewrite that drops a launch area line is refused; skips change only through `skip`, which needs a reason.
 - `publishUpdate` is retired and returns an error that points you at `noteItem`.
