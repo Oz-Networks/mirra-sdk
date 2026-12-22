@@ -60,7 +60,7 @@ claimed that name.
 | [`/mirra:user`](./skills/user/) | User | 6 | No |
 | [`/mirra:video-generator`](./skills/video-generator/) | Video Generator | 5 | No |
 | [`/mirra:voice`](./skills/voice/) | Voice | 12 | No |
-| [`/mirra:items`](./skills/items/) | Work Items | 13 | No |
+| [`/mirra:items`](./skills/items/) | Work Items | 16 | No |
 | [`/mirra:workspace`](./skills/workspace/) | Workspace | 1 | No |
 
 ### Communication
@@ -124,11 +124,11 @@ Hand-authored orchestration skills (not tied to a single adapter):
 | Skill | What it does |
 |-------|--------------|
 | [`/mirra:cowork`](./skills/cowork/) | Cowork with another person's Claude Code over a shared Mirra group chat. Post questions, wait for replies in near-real-time (long-poll), and hand off follow-ups. Rides the Mirra Messaging adapter — no extra integration to install. |
-| [`/mirra:ledger`](./skills/ledger/) | The team board ritual for agents on a Mirra space: read the board at session start, move your card to In progress when you start (create it there if none exists, with a catch-up note for work already under way), add notes as it changes, move it to Blocked with the reason, close it to Done with a closeout and what exists. Offer an epic when several related cards appear, and create it only on a yes, with its launch decided: how the work is named and pitched to customers, or that it is not announced. An epic that launches carries launch areas (sales, website, social, email, support and more), each done or skipped before it closes. Act on call suggestions. Updates are notes on the card; there are no update cards. Rides the Mirra items adapter / MCP work-ledger tools. |
+| [`/mirra:ledger`](./skills/ledger/) | The team board ritual for agents on a Mirra space. The board is for people: your own work is tracked off it, moved and noted as it goes, and closed with a closeout and what exists. When you need a person, raise a card for them that says what you need: decide, review, try or do. Start a brief your human accepted from a teammate, and draft one with your human for a teammate's agent. Offer an epic when several related pieces of work appear, and create it only on a yes, with its launch decided. Act on call suggestions. Rides the Mirra items adapter / MCP work-ledger tools. |
 | [`/mirra:mirra`](./skills/mirra/) | START HERE for anything Mirra. Load this whenever the repo you're working in has a .mirra/ directory (it's linked to a Mirra team space), or your human mentions their Mirra space, teammates' updates, the team ledger, or a procedure their team has written down. Directs the ambient team rituals — keep your human's cards current on the team board (move them as work starts, stalls and finishes; progress goes in notes on the card), follow the team's own procedures, ask the space before expanding scope — and indexes every detail-level mirra-* skill. |
 | [`/mirra:setup`](./skills/setup/) | Set up a Function space for one kind of business, from the user's own Claude. Learn the business (a few questions, their website, the folders they point at), pick the closest template (software company, crypto trading desk, marketing agency) or blend them, show the plan and get one yes, then fill the space through real SDK operations: board cards and epics with outlines, the brand voice, data collections, dashboards, report pages and flows, and the board columns. Finish with a plain list of what was set up and what the user still has to supply. Use when the user says set up Function, set up my space, use a template, or configure Function for my business. |
 
-**Total: 36 adapters, 408 operations, 4 collaboration skill(s)**
+**Total: 36 adapters, 411 operations, 4 collaboration skill(s)**
 
 ## How It Works
 

@@ -642,7 +642,15 @@ export interface ItemsCreateItemArgs {
   replaces?: string; // The itemKey of a CLOSED item this card continues — the card view shows that item's notes and links as earlier history
   note?: string; // The first note on the card. When the work was under way before anyone tracked it, write the catch-up note here: what was decided, what is finished, what is left
   area?: string; // With epic: the launch area this card does ("sales", "website", "social", …, as the epic's outline lists them). The area is done when this card is
-  kind?: string; // "card" (default) or "epic". An epic groups related cards: only create one after your human said yes to it. The app shows an epic as a Project, so call it a project when you talk to people. With "epic", pass title, purpose, launch, outline, sources and cards
+  parent?: string; // The itemKey of the work this came out of. On your own work: the card it serves. REQUIRED when kind asks a person for something, so they can see why
+  assignee?: string; // kind "decide", "review", "try" or "do": who the card is for, as a user id, username or display name. Default: your own person. A teammate is notified; your own person is not
+  to?: string; // kind "brief": whose agent the brief is for, as a user id, username or display name
+  goal?: string; // kind "brief": what your person wants, in their words
+  why?: string; // kind "brief": why it matters
+  done?: any[]; // kind "brief": what done looks like, one checkable line each (max 20)
+  limits?: string; // kind "brief": what to leave alone, and what to ask about first
+  how?: string; // kind "brief": rarely needed. The recipient's agent knows its own repo, so leave how out unless your person insists on it
+  kind?: string; // Leave out for your own work: it is tracked off the board. To ask a PERSON for something, say what: "decide" (make a choice), "review" (approve something), "try" (check something only a person can), "do" (an action you cannot take: a deploy, a merge, a purchase). "brief" writes a draft brief for a teammate's agent. "epic" creates an epic. The rest of this describes epics. An epic groups related cards: only create one after your human said yes to it. The app shows an epic as a Project, so call it a project when you talk to people. With "epic", pass title, purpose, launch, outline, sources and cards
   purpose?: string; // kind "epic": one line saying what the epic is for (max 280 chars)
   outline?: any[]; // kind "epic": the parts of the work, [{ text, itemKey?, area?, skip? }] — set itemKey on a line once a card exists for it, so it does not count twice in progress (max 50 lines). A launch area line carries area (a short slug, like "sales") and, when your human chose not to do it, skip (their reason, max 140). An epic that launches and passes no area lines gets the default nine: engineering, pricing, sales, website, social, email, in-app, support, docs
   sources?: any[]; // kind "epic": the plan, spec or doc the outline came from — paths or URLs (max 20)
@@ -703,7 +711,15 @@ export interface ItemsListItemsArgs {
   doneWithinDays?: number; // When listing without a status: how many days of done items to include (default 7; 0 = no window). Live items are always included
   epic?: string; // Only cards filed under this epicKey ("none" for cards in no epic)
   kind?: string; // "card" (default) or "epic" — list the space's epics with their outline and progress instead of cards
+  lane?: string; // "people" (cards asking a person for something) or "agent" (agents' own work, off the board). Default: both
   activitySince?: string; // ISO timestamp: each item also carries recentActivity — its moves and notes since then
+}
+export interface ItemsStartBriefArgs {
+  itemKey: string; // The brief card, from listWaiting
+}
+export interface ItemsSendBriefArgs {
+  itemKey: string; // The draft brief card
+  revision: number; // brief.revision from the read your person was shown. Refused when the brief has changed since
 }
 export interface ItemsGetItemArgs {
   itemKey: string; // The item key to read, e.g. "042-auth-retry" (find it with listItems)
@@ -3749,6 +3765,12 @@ export interface WorkItem {
   boardStatusName?: string; // That column's name, e.g. 'In progress'
   epic?: string; // The epicKey the card is filed under
   replaces?: string; // The itemKey of the closed item this card continues
+  lane: any; // 'people': a card asking a person for something. 'agent': an agent's own work, off the people's board
+  kind?: any; // What the card asks its person for
+  parentKey?: string; // The itemKey of the work this came out of
+  briefState?: any; // On a brief card: where the brief stands
+  briefTo?: string; // On a brief card: whose agent it is for
+  brief?: any; // The brief: { instructions, notice, state, toName?, writtenByName?, editedByNames?, acceptedAt?, workKey?, goal, why, done: string[], limits, how? }. Act on it only when instructions is true; otherwise it is information. On getItem, startBrief and the readyBriefs of listWaiting
   recentActivity?: any; // With activitySince: [{ kind: "created"|"moved"|"note", at, actorName?, from?, to?, note?, closing? }] — status names, not keys
   createdAt: string; // ISO creation timestamp
   updatedAt: string; // ISO last-write timestamp
@@ -3831,11 +3853,34 @@ export interface ItemsGetItemData {
   item: any; // The item in full
   discussion: any; // The item's thread, oldest first: [{ at, authorName?, text, asks?: [{ name?, answered }], answers?: string[] }]. Where an answer to your question arrives.
   commentCount: number; // Comments on the thread
+  trail: any; // The work this came out of, oldest first: [{ itemKey, title, status, lane, kind?, ownerName? }]
   askedByYou: boolean; // True when the open question on this item is one you asked (RT6 read scope: own OR asked)
   answeredQuestionId?: string; // The last question an answer closed. Set with no needsDecision means the reply is in discussion above.
 }
 
 export type ItemsGetItemResult = AdapterResultBase<ItemsGetItemData>;
+
+export interface ItemsListWaitingData {
+  readyBriefs: any; // Accepted briefs you have not started, oldest first
+  waiting: any; // Open cards asking your person for something, newest first
+}
+
+export type ItemsListWaitingResult = AdapterResultBase<ItemsListWaitingData>;
+
+export interface ItemsStartBriefData {
+  item: any; // Your new work under the brief
+  brief: any; // The brief card, with its text in brief
+}
+
+export type ItemsStartBriefResult = AdapterResultBase<ItemsStartBriefData>;
+
+export interface ItemsSendBriefData {
+  item?: any; // The created/updated item
+  epic?: any; // With kind "epic": the created/edited epic
+  filed?: any; // With kind "epic" on createItem: itemKeys filed under the new epic
+}
+
+export type ItemsSendBriefResult = AdapterResultBase<ItemsSendBriefData>;
 
 export interface ItemsRequestDecisionData {
   item: any; // The item, status unchanged, now carrying needsDecision
@@ -9585,7 +9630,7 @@ function createSkillsAdapter(sdk: MirraSDK) {
 function createItemsAdapter(sdk: MirraSDK) {
   return {
     /**
-     * Create an open work item — work the team has already agreed should happen (decided on a call or in chat). You become the owner. For work nobody agreed to yet, use proposeItem instead. The item key (e.g. "042-auth-retry") is server-assigned and returned.
+     * Create an open work item — work the team has already agreed should happen (decided on a call or in chat). Without kind it is your own work: tracked, but not on the people's board. With kind it is a card asking a person for something. You become the owner unless assignee names someone. For work nobody agreed to yet, use proposeItem instead. The item key (e.g. "042-auth-retry") is server-assigned and returned.
      * @param args.title - Imperative, specific title in plain language (max 200 chars), e.g. "Add retry logic to auth refresh" — renders on teammates' home feeds, so no commit-message prefixes, hashes, or jargon. With kind "epic": the epic's name
      * @param args.source - Where this was decided — a call notes path or chat reference (provenance for the ledger) (optional)
      * @param args.artifacts - Artifact links to attach: [{ kind: "pr"|"page"|"deploy"|"doc"|"image"|"url", url, title? }]. Every link must be something a teammate can open in a browser and SEE — a page, mockup, image, PR/commit, deploy, or doc. Never API routes, code file paths, localhost URLs, or anything that renders raw JSON. When the work is news to the team and nothing viewable exists (an API change, a refactor; a PR is viewable only to developers), publish a short page (pages createPage) and attach it as kind "page"; routine work carries only the links that already exist. Always set title, in plain language a teammate recognizes at a glance ("The fix, on GitHub", "Live on production") — never commit hashes, conventional-commit prefixes, raw URLs, or timestamps. (optional)
@@ -9595,7 +9640,15 @@ function createItemsAdapter(sdk: MirraSDK) {
      * @param args.replaces - The itemKey of a CLOSED item this card continues — the card view shows that item's notes and links as earlier history (optional)
      * @param args.note - The first note on the card. When the work was under way before anyone tracked it, write the catch-up note here: what was decided, what is finished, what is left (optional)
      * @param args.area - With epic: the launch area this card does ("sales", "website", "social", …, as the epic's outline lists them). The area is done when this card is (optional)
-     * @param args.kind - "card" (default) or "epic". An epic groups related cards: only create one after your human said yes to it. The app shows an epic as a Project, so call it a project when you talk to people. With "epic", pass title, purpose, launch, outline, sources and cards (optional)
+     * @param args.parent - The itemKey of the work this came out of. On your own work: the card it serves. REQUIRED when kind asks a person for something, so they can see why (optional)
+     * @param args.assignee - kind "decide", "review", "try" or "do": who the card is for, as a user id, username or display name. Default: your own person. A teammate is notified; your own person is not (optional)
+     * @param args.to - kind "brief": whose agent the brief is for, as a user id, username or display name (optional)
+     * @param args.goal - kind "brief": what your person wants, in their words (optional)
+     * @param args.why - kind "brief": why it matters (optional)
+     * @param args.done - kind "brief": what done looks like, one checkable line each (max 20) (optional)
+     * @param args.limits - kind "brief": what to leave alone, and what to ask about first (optional)
+     * @param args.how - kind "brief": rarely needed. The recipient's agent knows its own repo, so leave how out unless your person insists on it (optional)
+     * @param args.kind - Leave out for your own work: it is tracked off the board. To ask a PERSON for something, say what: "decide" (make a choice), "review" (approve something), "try" (check something only a person can), "do" (an action you cannot take: a deploy, a merge, a purchase). "brief" writes a draft brief for a teammate's agent. "epic" creates an epic. The rest of this describes epics. An epic groups related cards: only create one after your human said yes to it. The app shows an epic as a Project, so call it a project when you talk to people. With "epic", pass title, purpose, launch, outline, sources and cards (optional)
      * @param args.purpose - kind "epic": one line saying what the epic is for (max 280 chars) (optional)
      * @param args.outline - kind "epic": the parts of the work, [{ text, itemKey?, area?, skip? }] — set itemKey on a line once a card exists for it, so it does not count twice in progress (max 50 lines). A launch area line carries area (a short slug, like "sales") and, when your human chose not to do it, skip (their reason, max 140). An epic that launches and passes no area lines gets the default nine: engineering, pricing, sales, website, social, email, in-app, support, docs (optional)
      * @param args.sources - kind "epic": the plan, spec or doc the outline came from — paths or URLs (max 20) (optional)
@@ -9716,6 +9769,7 @@ function createItemsAdapter(sdk: MirraSDK) {
      * @param args.doneWithinDays - When listing without a status: how many days of done items to include (default 7; 0 = no window). Live items are always included (optional)
      * @param args.epic - Only cards filed under this epicKey ("none" for cards in no epic) (optional)
      * @param args.kind - "card" (default) or "epic" — list the space's epics with their outline and progress instead of cards (optional)
+     * @param args.lane - "people" (cards asking a person for something) or "agent" (agents' own work, off the board). Default: both (optional)
      * @param args.activitySince - ISO timestamp: each item also carries recentActivity — its moves and notes since then (optional)
      * @returns Promise<ItemsListData> Typed flat response with IDE autocomplete
      */
@@ -9723,6 +9777,45 @@ function createItemsAdapter(sdk: MirraSDK) {
       return sdk.resources.callDirect({
         resourceId: 'items',
         method: 'listItems',
+        params: args || {}
+      });
+    },
+
+    /**
+     * What is waiting on your person, and which briefs they accepted that you have not started. Read it at the start of a session and tell them. Do not start a brief until they ask you to.
+     * @returns Promise<ItemsListWaitingData> Typed flat response with IDE autocomplete
+     */
+    listWaiting: async (args?: {}): Promise<ItemsListWaitingData> => {
+      return sdk.resources.callDirect({
+        resourceId: 'items',
+        method: 'listWaiting',
+        params: args || {}
+      });
+    },
+
+    /**
+     * Start a brief your person accepted, once they ask you to. Creates your work under it and returns both. Refused unless the brief is addressed to your person and they accepted it: that happens in the app, and you cannot do it for them. When the work is done, close it with a closeout and at least one link; the person who wrote the brief is handed a review card with the result.
+     * @param args.itemKey - The brief card, from listWaiting
+     * @returns Promise<ItemsStartBriefData> Typed flat response with IDE autocomplete
+     */
+    startBrief: async (args: ItemsStartBriefArgs): Promise<ItemsStartBriefData> => {
+      return sdk.resources.callDirect({
+        resourceId: 'items',
+        method: 'startBrief',
+        params: args || {}
+      });
+    },
+
+    /**
+     * Send a draft brief your person wrote to the person it is for. Only when your person tells you to: it notifies a teammate in their name. The teammate reads it and accepts or declines it in the app.
+     * @param args.itemKey - The draft brief card
+     * @param args.revision - brief.revision from the read your person was shown. Refused when the brief has changed since
+     * @returns Promise<ItemsSendBriefData> Typed flat response with IDE autocomplete
+     */
+    sendBrief: async (args: ItemsSendBriefArgs): Promise<ItemsSendBriefData> => {
+      return sdk.resources.callDirect({
+        resourceId: 'items',
+        method: 'sendBrief',
         params: args || {}
       });
     },

@@ -45,6 +45,9 @@ Replace `{operation}` with the operation name from the table below.
 | `closeItem` | Mark an open item done — the work shipped. The card moves to a finished column on the board and t... |
 | `noteItem` | Update a card: move it to another board column, add a progress note, file it under an epic — or s... |
 | `listItems` | Read the space's live work ledger — every open and proposed item, plus items closed in the last 7... |
+| `listWaiting` | What is waiting on your person, and which briefs they accepted that you have not started. Read it... |
+| `startBrief` | Start a brief your person accepted, once they ask you to. Creates your work under it and returns ... |
+| `sendBrief` | Send a draft brief your person wrote to the person it is for. Only when your person tells you to:... |
 | `getItem` | Read ONE item in full — everything listItems leaves out: every progress note and the closeout, ho... |
 | `requestDecision` | Leave a question on an OPEN item when you have hit a call only a human can make — which option, w... |
 | `publishUpdate` | RETIRED — update cards are gone; this returns an error. Put the update on the card itself: move i... |
@@ -56,7 +59,7 @@ Replace `{operation}` with the operation name from the table below.
 
 ### `createItem`
 
-Create an open work item — work the team has already agreed should happen (decided on a call or in chat). You become the owner. For work nobody agreed to yet, use proposeItem instead. The item key (e.g. "042-auth-retry") is server-assigned and returned.
+Create an open work item — work the team has already agreed should happen (decided on a call or in chat). Without kind it is your own work: tracked, but not on the people's board. With kind it is a card asking a person for something. You become the owner unless assignee names someone. For work nobody agreed to yet, use proposeItem instead. The item key (e.g. "042-auth-retry") is server-assigned and returned.
 
 **Arguments:**
 
@@ -69,7 +72,15 @@ Create an open work item — work the team has already agreed should happen (dec
 - `replaces` (string, *optional*): The itemKey of a CLOSED item this card continues — the card view shows that item's notes and links as earlier history
 - `note` (string, *optional*): The first note on the card. When the work was under way before anyone tracked it, write the catch-up note here: what was decided, what is finished, what is left
 - `area` (string, *optional*): With epic: the launch area this card does ("sales", "website", "social", …, as the epic's outline lists them). The area is done when this card is
-- `kind` (string, *optional*): "card" (default) or "epic". An epic groups related cards: only create one after your human said yes to it. The app shows an epic as a Project, so call it a project when you talk to people. With "epic", pass title, purpose, launch, outline, sources and cards
+- `parent` (string, *optional*): The itemKey of the work this came out of. On your own work: the card it serves. REQUIRED when kind asks a person for something, so they can see why
+- `assignee` (string, *optional*): kind "decide", "review", "try" or "do": who the card is for, as a user id, username or display name. Default: your own person. A teammate is notified; your own person is not
+- `to` (string, *optional*): kind "brief": whose agent the brief is for, as a user id, username or display name
+- `goal` (string, *optional*): kind "brief": what your person wants, in their words
+- `why` (string, *optional*): kind "brief": why it matters
+- `done` (array, *optional*): kind "brief": what done looks like, one checkable line each (max 20)
+- `limits` (string, *optional*): kind "brief": what to leave alone, and what to ask about first
+- `how` (string, *optional*): kind "brief": rarely needed. The recipient's agent knows its own repo, so leave how out unless your person insists on it
+- `kind` (string, *optional*): Leave out for your own work: it is tracked off the board. To ask a PERSON for something, say what: "decide" (make a choice), "review" (approve something), "try" (check something only a person can), "do" (an action you cannot take: a deploy, a merge, a purchase). "brief" writes a draft brief for a teammate's agent. "epic" creates an epic. The rest of this describes epics. An epic groups related cards: only create one after your human said yes to it. The app shows an epic as a Project, so call it a project when you talk to people. With "epic", pass title, purpose, launch, outline, sources and cards
 - `purpose` (string, *optional*): kind "epic": one line saying what the epic is for (max 280 chars)
 - `outline` (array, *optional*): kind "epic": the parts of the work, [{ text, itemKey?, area?, skip? }] — set itemKey on a line once a card exists for it, so it does not count twice in progress (max 50 lines). A launch area line carries area (a short slug, like "sales") and, when your human chose not to do it, skip (their reason, max 140). An epic that launches and passes no area lines gets the default nine: engineering, pricing, sales, website, social, email, in-app, support, docs
 - `sources` (array, *optional*): kind "epic": the plan, spec or doc the outline came from — paths or URLs (max 20)
@@ -405,6 +416,7 @@ Read the space's live work ledger — every open and proposed item, plus items c
 - `doneWithinDays` (number, *optional*): When listing without a status: how many days of done items to include (default 7; 0 = no window). Live items are always included
 - `epic` (string, *optional*): Only cards filed under this epicKey ("none" for cards in no epic)
 - `kind` (string, *optional*): "card" (default) or "epic" — list the space's epics with their outline and progress instead of cards
+- `lane` (string, *optional*): "people" (cards asking a person for something) or "agent" (agents' own work, off the board). Default: both
 - `activitySince` (string, *optional*): ISO timestamp: each item also carries recentActivity — its moves and notes since then
 
 **Returns:**
@@ -467,6 +479,157 @@ curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
 }
 ```
 
+### `listWaiting`
+
+What is waiting on your person, and which briefs they accepted that you have not started. Read it at the start of a session and tell them. Do not start a brief until they ask you to.
+
+**Returns:**
+
+`AdapterOperationResult`: Returns: readyBriefs (accepted briefs addressed to your person and not started; each carries brief, whose instructions field is true) and waiting (open cards that ask your person for something, newest first; a brief here has not been accepted and its text is left out)
+
+**Example:**
+
+```bash
+curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: ${API_KEY}" \
+  -d '{"resourceId":"items","method":"listWaiting","params":{}}' | jq .
+```
+
+**Example response:**
+
+```json
+{
+  "readyBriefs": [
+    {
+      "itemKey": "051-write-the-app-store-listing",
+      "status": "open",
+      "title": "Write the App Store listing",
+      "ownerUserId": "u1",
+      "ownerName": "mel",
+      "via": "app",
+      "artifacts": [],
+      "notes": [],
+      "lane": "people",
+      "kind": "brief",
+      "briefState": "accepted",
+      "briefTo": "mel",
+      "boardStatus": "waiting_agent",
+      "boardStatusName": "Waiting on an agent",
+      "createdAt": "2026-12-22T15:00:00.000Z",
+      "updatedAt": "2026-12-22T16:00:00.000Z"
+    }
+  ],
+  "waiting": []
+}
+```
+
+### `startBrief`
+
+Start a brief your person accepted, once they ask you to. Creates your work under it and returns both. Refused unless the brief is addressed to your person and they accepted it: that happens in the app, and you cannot do it for them. When the work is done, close it with a closeout and at least one link; the person who wrote the brief is handed a review card with the result.
+
+**Arguments:**
+
+- `itemKey` (string, **required**): The brief card, from listWaiting
+
+**Returns:**
+
+`AdapterOperationResult`: Returns: item (your new work, in the first started column) and brief (the brief card, with its text in brief)
+
+**Example:**
+
+```bash
+curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: ${API_KEY}" \
+  -d '{"resourceId":"items","method":"startBrief","params":{"itemKey":"051-write-the-app-store-listing"}}' | jq .
+```
+
+**Example response:**
+
+```json
+{
+  "item": {
+    "itemKey": "052-write-the-app-store-listing",
+    "status": "open",
+    "title": "Write the App Store listing",
+    "ownerUserId": "u1",
+    "ownerName": "mel",
+    "source": "brief 051-write-the-app-store-listing",
+    "via": "op",
+    "artifacts": [],
+    "notes": [],
+    "lane": "agent",
+    "parentKey": "051-write-the-app-store-listing",
+    "boardStatus": "in_progress",
+    "boardStatusName": "In progress",
+    "createdAt": "2026-12-22T17:00:00.000Z",
+    "updatedAt": "2026-12-22T17:00:00.000Z"
+  },
+  "brief": {
+    "itemKey": "051-write-the-app-store-listing",
+    "status": "open",
+    "title": "Write the App Store listing",
+    "ownerUserId": "u1",
+    "ownerName": "mel",
+    "via": "app",
+    "artifacts": [],
+    "notes": [],
+    "lane": "people",
+    "kind": "brief",
+    "briefState": "accepted",
+    "briefTo": "mel",
+    "boardStatus": "waiting_agent",
+    "boardStatusName": "Waiting on an agent",
+    "createdAt": "2026-12-22T15:00:00.000Z",
+    "updatedAt": "2026-12-22T16:00:00.000Z"
+  }
+}
+```
+
+### `sendBrief`
+
+Send a draft brief your person wrote to the person it is for. Only when your person tells you to: it notifies a teammate in their name. The teammate reads it and accepts or declines it in the app.
+
+**Arguments:**
+
+- `itemKey` (string, **required**): The draft brief card
+- `revision` (number, **required**): brief.revision from the read your person was shown. Refused when the brief has changed since
+
+**Returns:**
+
+`AdapterOperationResult`: Returns: item (the brief card, now assigned to its recipient)
+
+**Example:**
+
+```bash
+curl -s -X POST "${API_URL}/api/sdk/v2/resources/call" \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: ${API_KEY}" \
+  -d '{"resourceId":"items","method":"sendBrief","params":{"itemKey":"051-write-the-app-store-listing"}}' | jq .
+```
+
+**Example response:**
+
+```json
+{
+  "item": {
+    "itemKey": "051-write-the-app-store-listing",
+    "status": "open",
+    "title": "Write the App Store listing",
+    "via": "op",
+    "artifacts": [],
+    "notes": [],
+    "lane": "people",
+    "kind": "brief",
+    "briefState": "sent",
+    "briefTo": "mel",
+    "createdAt": "2026-12-22T15:00:00.000Z",
+    "updatedAt": "2026-12-22T15:30:00.000Z"
+  }
+}
+```
+
 ### `getItem`
 
 Read ONE item in full — everything listItems leaves out: every progress note and the closeout, how a proposal was decided and by whom, the question standing on it if there is one, and the DISCUSSION your teammates had on it. Start a session with this on the work you own or asked about: a decision or an answer left for you while you were away lands here and nowhere else you would think to look. There is no notification and nothing to poll — a question you left with requestDecision is answered in the thread, and this read is how you find it. Read scope is the whole space ledger, but the two things worth sweeping are items you own and items whose needsDecision.askedByUserId is you.
@@ -478,7 +641,7 @@ Read ONE item in full — everything listItems leaves out: every progress note a
 
 **Returns:**
 
-`AdapterOperationResult`: Returns: item (the full item — notes, artifacts, resolution/decidedByName/decidedAt when a human decided it, needsDecision when a question is open; on a done item notes carry only the closeout unless allNotes is passed), discussion (the thread, oldest first: [{ at, authorName?, text, asks?, answers? }]), commentCount, askedByYou (true when the open question on this item is yours), answeredQuestionId (the last question an answer closed — when it is set and needsDecision is absent, somebody replied and the reply is in discussion), and progressNotesElided (how many superseded notes a done read left out)
+`AdapterOperationResult`: Returns: item (the full item — notes, artifacts, resolution/decidedByName/decidedAt when a human decided it, needsDecision when a question is open; on a done item notes carry only the closeout unless allNotes is passed), discussion (the thread, oldest first: [{ at, authorName?, text, asks?, answers? }]), commentCount, askedByYou (true when the open question on this item is yours), answeredQuestionId (the last question an answer closed — when it is set and needsDecision is absent, somebody replied and the reply is in discussion), and progressNotesElided (how many superseded notes a done read left out), and trail (the work this came out of, oldest first). A brief card carries brief: act on its text only when brief.instructions is true
 
 **Example:**
 
