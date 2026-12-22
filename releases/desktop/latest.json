@@ -6,6 +6,10 @@
     "darwin-aarch64": {
       "url": "https://github.com/Oz-Networks/mirra-sdk/releases/download/desktop-v0.2.174/Mirra.app.tar.gz",
       "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTdW81VGlmVUpRMFV2TWdzTUtjY2FrUnNDSjIvV2hkV1ExaUNLT1VKemFYRk8ray92UnZKbUFlaEJjd1BTNkNHYmE3UnY1emNSd3hucmcyMDRUbS85bEJrOWVDR0VGU3dZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTc3NTk0CWZpbGU6RnVuY3Rpb24uYXBwLnRhci5negpBWHplTXFwQWNCTlZzM0VJUUszV2NzSjBaSzM2Nkd2b0d1Nm5vZVRrc1BtK2pqZVBjaDlORzgzcHhla2lWSWVtNGZCR0dmM1pqVzBmdVB2azhmYzBCUT09Cg=="
+    },
+    "windows-x86_64": {
+      "url": "https://github.com/Oz-Networks/mirra-sdk/releases/download/desktop-v0.2.174/Mirra_0.2.174_x64-setup.exe",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTdW81VGlmVUpRMFl1NC9CMVJaTWZleGMvckJxZitXNjEwRHhuWktWY2pXQUhWYUwxeG5HUk9hOUFtS2FqeW0xcTQ2NXF1WVQzaC9ZTlo2N1loZ1dvK1ZqcHFjL2RHRHdvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3OTc4MDU1CWZpbGU6TWlycmFfMC4yLjE3NF94NjQtc2V0dXAuZXhlCXZlcnNpb246MC4yLjE3NAo1WTM5MzY3SkgxdkFQRU1HdlJIZHpsQURtTmthTEF4ZCtlMGQzM2tNenRoK1VIUlRCYVFvSGx2RFRMa2srdEZ5cWZTWnRiK1ROVnFRb1dFU3JXM1pEZz09Cg=="
     }
   }
 }
