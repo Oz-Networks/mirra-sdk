@@ -4403,6 +4403,9 @@ export interface MirraMessagingSearchMessage {
   isFromMe: boolean; // Whether message is from authenticated user
   chatType: any; // Chat type
   messageLength: number; // Full message length in characters
+  remote?: boolean; // True only when the sender is an account on another server
+  senderAddress?: string; // The sender address (name@domain) when remote is true
+  senderDomain?: string; // The sender's server when remote is true
 }
 
 export interface MirraMessagingSearchMessagesData {
@@ -4430,6 +4433,9 @@ export interface MirraMessagingRecentMessage {
   isFromMe: boolean; // Whether message is from authenticated user
   chatType: any; // Chat type
   messageLength: number; // Full message length in characters
+  remote?: boolean; // True only when the sender is an account on another server
+  senderAddress?: string; // The sender address (name@domain) when remote is true
+  senderDomain?: string; // The sender's server when remote is true
 }
 
 export interface MirraMessagingGetRecentMessagesData {
