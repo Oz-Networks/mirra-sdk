@@ -1,15 +1,11 @@
 {
-  "version": "0.2.175",
-  "notes": "Function Desktop v0.2.175",
-  "pub_date": "2026-12-28T17:50:31.117Z",
+  "version": "0.2.176",
+  "notes": "Function Desktop v0.2.176",
+  "pub_date": "2026-12-28T22:16:21.181Z",
   "platforms": {
     "darwin-aarch64": {
-      "url": "https://github.com/Oz-Networks/mirra-sdk/releases/download/desktop-v0.2.175/Mirra.app.tar.gz",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTdW81VGlmVUpRMGVhaXRaZk9TM3ZlbHBWTDNQZnYrS0ozTzhpUjVUaVByQVdkTW56alRTanBOMzBkOXFJdUFUWXFCend1NjdUSnJVZ200NjlVT2M4LzRFZkhkRFZHbUFJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDgwMjEwCWZpbGU6RnVuY3Rpb24uYXBwLnRhci5negpNYjJQcVlrU0prQnE1cXFtWTAzUlpzdHEzQ0luT01YMXIyOVdWV3F0TlVJYzFuaDdxNUMyOXZ4S3RVcVVyNEYyZVNDeTNtQ24rbVNIdlZZMkg5TEpBQT09Cg=="
-    },
-    "windows-x86_64": {
-      "url": "https://github.com/Oz-Networks/mirra-sdk/releases/download/desktop-v0.2.175/Mirra_0.2.175_x64-setup.exe",
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTdW81VGlmVUpRMGQ0VnhNUE5DRStNVlM0ckVjNmIvSGNuNzdrYUpxZzFha3hONmd4QWRCNjNWVFBDNE02ZW0yUXd0ZzRVRVNWOUZOVENrZjJDQWpiaVNKbm8vTXg3S1F3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDgwNzM4CWZpbGU6TWlycmFfMC4yLjE3NV94NjQtc2V0dXAuZXhlCXZlcnNpb246MC4yLjE3NQoydytBQmpvV2tTdkNpZVVrVDRVU1lvSjFEdCt4SVpsMnBVMzRuTmRyN21TbEVpTlpQclErWHk0WTZJOWFIdTAvU3o0Y0xsZVBRWnpla0dXMVJVRitDUT09Cg=="
+      "url": "https://github.com/Oz-Networks/mirra-sdk/releases/download/desktop-v0.2.176/Mirra.app.tar.gz",
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTdW81VGlmVUpRMFlSRCtpanVkR3VqZnZqaWhSMzFQQktvL0NXTFJHTnd5cDl3ZDQvVDI4T1BudG5EZHhqVGNHVlNQV3dXUmkrSnBoNDVBemdlWHNCN3NleURaQkV3emdVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDk2MTQ0CWZpbGU6RnVuY3Rpb24uYXBwLnRhci5negorTHlkWE4rN3FSRnA3Wm5LOHRNZlpsYk4zMnFJeTBmYU9NWDlVQmR3L2tNTVBmR3FJNnFsUTlGVEZvUlNKcTFESFMrcVZoQjRHR1ZrTDNWT2NZaWREdz09Cg=="
     }
   }
 }
