@@ -4637,6 +4637,13 @@ export interface PagesGetPageUrlData {
 
 export type PagesGetPageUrlResult = AdapterResultBase<PagesGetPageUrlData>;
 
+export interface PagesListFeedbackCommentsItemRepliesItem {
+  authorName?: string; // Display name of who replied
+  authorUserId: string; // User ID of who replied
+  text: string; // What they wrote
+  createdAt: string; // When they replied
+}
+
 export interface PagesListFeedbackCommentsItem {
   id: string; // Comment identifier, used with resolveFeedback
   text: string; // What the commenter wrote
@@ -4648,6 +4655,7 @@ export interface PagesListFeedbackCommentsItem {
   stale: boolean; // True when the page has been edited since this comment was left, so the element it points at may have moved or gone
   createdAt: string; // When the comment was left
   resolvedAt?: string; // When the comment was resolved, if it was
+  replies: any; // What people answered under the comment, oldest first
 }
 
 export interface PagesListFeedbackData {

@@ -524,7 +524,7 @@ Read the comments teammates pinned onto one of your pages. A viewer clicks an el
 
 **Returns:**
 
-`object`: Page identity plus a comments array (text, who wrote it, what they pointed at, whether it is stale) and open/resolved counts
+`object`: Page identity plus a comments array (text, who wrote it, what they pointed at, whether it is stale, and the replies under it) and open/resolved counts
 
 **Example:**
 
