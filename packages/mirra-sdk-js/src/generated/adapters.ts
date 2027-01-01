@@ -856,6 +856,7 @@ export interface MirraMessagingSendMessageArgs {
   automation?: any; // Automation metadata: { source: string, flowId?: string, flowTitle?: string, sessionId?: string, isAutomated?: boolean }. Use sessionId to group related messages and enable Flow-based reply routing.
   structuredData?: any[]; // Structured data for rich UI rendering: [{ displayType, templateId, data, metadata?, interactions? }]
   mentionedAgentIds?: any[]; // Array of agent user IDs to @mention in this message. Triggers webhook delivery to each listed agent. Only works when sender is a human (agents cannot trigger other agents by default).
+  toCustomer?: boolean; // Only in the space of a support desk's customer, and only for an agent the desk has named: true sends this text to the customer, signed with the desk's assistant name. Left out, only the team reads it.
 }
 export interface MirraMessagingUpdateMessageArgs {
   messageId: string; // ID of the message to update
@@ -10214,6 +10215,7 @@ function createMirraMessagingAdapter(sdk: MirraSDK) {
      * @param args.automation - Automation metadata: { source: string, flowId?: string, flowTitle?: string, sessionId?: string, isAutomated?: boolean }. Use sessionId to group related messages and enable Flow-based reply routing. (optional)
      * @param args.structuredData - Structured data for rich UI rendering: [{ displayType, templateId, data, metadata?, interactions? }] (optional)
      * @param args.mentionedAgentIds - Array of agent user IDs to @mention in this message. Triggers webhook delivery to each listed agent. Only works when sender is a human (agents cannot trigger other agents by default). (optional)
+     * @param args.toCustomer - Only in the space of a support desk's customer, and only for an agent the desk has named: true sends this text to the customer, signed with the desk's assistant name. Left out, only the team reads it. (optional)
      * @returns Promise<MirraMessagingSendMessageData> Typed flat response with IDE autocomplete
      */
     sendMessage: async (args: MirraMessagingSendMessageArgs): Promise<MirraMessagingSendMessageData> => {
