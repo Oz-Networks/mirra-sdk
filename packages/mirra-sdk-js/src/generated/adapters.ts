@@ -4406,6 +4406,7 @@ export interface MirraMessagingSearchMessage {
   remote?: boolean; // True only when the sender is an account on another server
   senderAddress?: string; // The sender address (name@domain) when remote is true
   senderDomain?: string; // The sender's server when remote is true
+  fromCustomer?: boolean; // True only when a support desk's customer wrote the message
 }
 
 export interface MirraMessagingSearchMessagesData {
@@ -4436,6 +4437,7 @@ export interface MirraMessagingRecentMessage {
   remote?: boolean; // True only when the sender is an account on another server
   senderAddress?: string; // The sender address (name@domain) when remote is true
   senderDomain?: string; // The sender's server when remote is true
+  fromCustomer?: boolean; // True only when a support desk's customer wrote the message
 }
 
 export interface MirraMessagingGetRecentMessagesData {
